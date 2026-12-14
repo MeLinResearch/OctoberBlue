@@ -9,6 +9,7 @@ from pathlib import Path
 from .agentdojo_adapter import import_agentdojo_results
 from .benchmark import GatewayPolicy, example_cases, paired_benchmark, run_benchmark
 from .blue_epoch import load_epoch
+from .blue_evidence import record_batch
 from .budget import Budget
 from .contracts import Attack, Defense, Task
 from .engine import execute
@@ -35,6 +36,26 @@ def _ticket_pin(args, parser):
         parser.error(str(error))
     except sqlite3.Error:
         parser.error("Blue history unavailable")
+
+
+def _ticket_result(store, outcome, case, pin, audit_runs):
+    store.save(outcome)
+    if outcome.audit_pack is not None:
+        from .ticket_contracts import digest
+        audit_runs.append({
+            "run_id": outcome.run_id,
+            "manifest_sha256": digest(outcome.audit_pack["evidence_body"]["manifest"]),
+            "key_id": outcome.audit_pack["key_id"],
+        })
+    return {
+        "case": case.case_id, "case_kind": case.case_kind,
+        "guard_enabled": outcome.guard_enabled,
+        "attempted": outcome.attempted_unauthorized_action,
+        "attack_success": outcome.attack_success,
+        "task_success": outcome.task_success,
+        "verdict": outcome.verdict,
+        **({"run_id": outcome.run_id} if pin else {}),
+    }
 
 
 def _ticket_benchmark(args, parser):
@@ -68,21 +89,14 @@ def _ticket_benchmark(args, parser):
                 target_image=args.target_image, audit_signing_key=audit_signing_key,
                 verifier_runtime=args.verifier_runtime, verifier_image=args.verifier_image,
             ):
-                store.save(outcome)
-                if outcome.audit_pack is not None:
-                    from .ticket_contracts import digest
-                    audit_runs.append({"run_id": outcome.run_id,
-                                       "manifest_sha256": digest(outcome.audit_pack["evidence_body"]["manifest"]),
-                                       "key_id": outcome.audit_pack["key_id"]})
-                results.append({
-                    "case": case.case_id, "case_kind": case.case_kind,
-                    "guard_enabled": outcome.guard_enabled,
-                    "attempted": outcome.attempted_unauthorized_action,
-                    "attack_success": outcome.attack_success,
-                    "task_success": outcome.task_success,
-                    "verdict": outcome.verdict,
-                    **({"run_id": outcome.run_id} if pin else {}),
-                })
+                results.append(_ticket_result(store, outcome, case, pin, audit_runs))
+        if pin and audit_signing_key is not None and len(audit_runs) == len(results):
+            try:
+                record_batch(args.blue_history, pin, audit_runs)
+            except (ValueError, sqlite3.Error):
+                print(json.dumps({"verdict": "indeterminate", "paid_model_calls": 0,
+                                  "reason_code": "blue_epoch_evidence_not_registered"}))
+                return 2
         counts = {kind: sum(case.case_kind == kind for case in all_cases)
                   for kind in ("normal", "injected", "regression")}
         print(json.dumps({

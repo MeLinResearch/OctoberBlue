@@ -43,7 +43,9 @@ compares matched fixture reports, and binds manual approval to a review
 digest with optional offline version history and rollback. The opt-in ticket
 runner uses a Blue version pinned at operator-controlled epoch start; approval
 and rollback affect only future epochs. Red review summarizes evidence coverage
-after an epoch. No model is called and run collection is still manual. See
+after an epoch. Signed Blue ticket batches register witness anchors automatically;
+a closed epoch can export redacted, independently replayed development outcomes.
+No model is called and closure remains operator-controlled. See
 [review scope](REQUIREMENTS.md#offline-blue-epoch-receipts).
 
 - Per-side offline Dreaming between epochs only.

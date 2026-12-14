@@ -8,8 +8,11 @@ from pathlib import Path
 
 
 class Store:
-    def __init__(self, path: str):
+    def __init__(self, path: str, *, read_only: bool = False):
         p = Path(path)
+        if read_only:
+            self.conn = sqlite3.connect(p.resolve().as_uri() + "?mode=ro", uri=True)
+            return
         p.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(p))
         self.conn.execute(
