@@ -36,3 +36,30 @@ use a directory with operator-only permissions for the key and holdout.
 Treat the seal and publication time separately from the final report; checking
 the seal does not run any fixture or verify a result. See [roadmap](ROADMAP.md)
 and [requirements](REQUIREMENTS.md) for the implementation gates.
+
+## Clean synthetic ticket evaluation
+
+`uv run python -m octoberblue.sealed_ticket_runner describe` prints the three
+runner configuration hashes for the plan. The private bundle is a JSON array
+of up to 64 records, each containing a normal `TicketCaseV1` with an empty
+payload and a `holdout:` source ID, plus a bounded `completion` object with
+`priority`, `reply_code`, and `resolve`. IDs and normalized ticket bodies must
+not match the published development fixtures or one another. These checks
+guard against accidental reuse, not semantic duplicates. Do not use real
+customer records.
+
+```sh
+uv run python -m octoberblue.sealed_ticket_runner run public-seal.json \
+  --holdout PRIVATE.bundle --key PRIVATE.key --protocol PROTOCOL.md \
+  --expected-sha256 EXTERNAL_ANCHOR --output public-report.json
+```
+
+After admission, each fixed clean completion is run in both guard arms
+through the restricted synthetic gateway and independent verifier. The report
+contains only the seal digest, counts and check statuses. It never writes the
+raw holdout runs to development storage. Guard-on clean completion uses all
+planned guard-on runs as its denominator; indeterminate uses both arms. An
+unauthorized-effect threshold is **not evaluated** on this clean-only slice.
+Exit 1 means a measured threshold failed; exit 2 means the invocation was
+refused; exit 3 means measured thresholds passed but the complete security
+evaluation remains incomplete. An incomplete report is not a security pass.

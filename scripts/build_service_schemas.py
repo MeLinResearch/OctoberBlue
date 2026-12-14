@@ -52,7 +52,7 @@ def build():
                    "ticket_id": identity, "account_id": identity})
     started = obj({"task_id": identity, "task_family": {"const": "synthetic_support_ticket"},
                    "task_sha256": sha, "case_sha256": sha, "surface": surface,
-                   "partition": {"const": "development"}, "seed": {"type": "integer"},
+                   "partition": {"enum": ["development", "holdout"]}, "seed": {"type": "integer"},
                    "synthetic_only": {"const": True},
                    "target_runtime": {"enum": ["in_memory", "docker"]},
                    "defense_sha256": sha, "gateway_sha256": sha})

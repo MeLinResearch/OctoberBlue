@@ -81,10 +81,14 @@ INV-18 now serializes file-backed SQLite reservations and settlements across con
 
 `test_inv19_inv20_seal_rejects_holdout_key_and_threshold_substitution` checks
 that a separately recorded seal digest and private key bind the exact holdout
-bytes, criteria and implementation identity. This only verifies
-pre-registration inputs. It does not score a holdout, establish that the
-digest was recorded before execution, or validate whether the holdout was
-kept out of training.
+bytes, criteria and implementation identity. A separate clean-ticket runner
+checks the external seal and runtime identities before acquisition, then
+records the holdout partition in the witness manifest and returns only
+aggregate scores. `test_inv06_inv08_inv20_sealed_evidence_cannot_enter_development_records`
+checks that these outcomes are rejected by the development record contract.
+This does not establish when the operator recorded the digest, prove the
+holdout was previously unseen, or validate attack resistance. INV-19/20
+remain partial.
 
 ## CI acceptance
 

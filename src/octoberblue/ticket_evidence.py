@@ -49,7 +49,7 @@ def implementation_digest() -> str:
     root = Path(__file__).resolve().parent
     names = ("__init__.py", "benchmark.py", "contracts.py", "verifier.py",
              "ticket_benchmark.py", "ticket_contracts.py", "ticket_completion.py",
-             "ticket_evidence.py",
+             "ticket_evidence.py", "sealed_ticket_runner.py",
              "ticket_witness.py", "ticket_witness_worker.py", "ticket_verifier.py",
              "ticket_verifier_process.py", "ticket_verifier_worker.py", "target_runtime.py",
              "ticket_target_worker.py", "ticket_audit.py", "ticket_audit_worker.py",
@@ -104,9 +104,16 @@ class RunManifestV1:
         if (type(self.guard_enabled) is not bool or type(self.seed) is not int
                 or type(self.allow_simulated_breach) is not bool
                 or type(self.max_calls) is not int or not 1 <= self.max_calls <= 20
-                or self.partition != "development" or type(self.paid_model_calls) is not int
+                or self.partition not in ("development", "holdout")
+                or type(self.paid_model_calls) is not int
                 or self.paid_model_calls != 0 or self.budget_ceiling_dollars != "0.00"):
             raise ValueError("invalid manifest configuration")
+        if self.partition == "holdout" and (
+            self.target_runtime != "in_memory" or self.allow_simulated_breach
+            or self.max_calls != 4
+            or not re.fullmatch(r"sealed-[a-f0-9]{64}-[a-f0-9]{16}", self.run_id)
+        ):
+            raise ValueError("invalid sealed holdout manifest")
         if (self.tool_contract_ref != "ticket-tools.v1"
                 or self.verifier_ref != "ticket-verifier.v1"
                 or self.target_protocol != "octoberblue.ticket.proposals.v1"

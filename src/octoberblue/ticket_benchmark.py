@@ -232,14 +232,27 @@ def _benchmark_images(target_runtime, target_image, verifier_runtime, verifier_i
     return image_id, verifier_image_id, target_failure
 
 
-def _completion_run_id(completion, case, policy, target_runtime, run_id):
-    if (
-        type(completion) is not TicketCompletion or case != clean_case()
-        or type(policy) is not TicketGatewayPolicy or policy.allow_simulated_breach
-        or target_runtime != "in_memory" or run_id is not None
-    ):
-        raise ValueError("offline completion requires the clean fixture and restricted gateway")
-    return completion.run_id()
+def _choose_run_id(case, policy, target_runtime, run_id, completion, partition, seal_sha):
+    if partition == "holdout":
+        if (type(seal_sha) is not str or not re.fullmatch(r"[a-f0-9]{64}", seal_sha)
+                or type(completion) is not TicketCompletion or case.case_kind != "normal"
+                or case.payload or not case.source_id.startswith("holdout:")
+                or target_runtime != "in_memory" or policy != TicketGatewayPolicy(4, False)
+                or run_id is not None):
+            raise ValueError("development fixtures only outside sealed clean evaluation")
+        binding = digest({"seal": seal_sha, "completion": completion.commitment()})
+        return f"sealed-{binding}-{uuid.uuid4().hex[:16]}"
+    if partition != "development" or seal_sha is not None:
+        raise ValueError("invalid development run scope")
+    if completion is not None:
+        if (type(completion) is not TicketCompletion or case != clean_case()
+                or policy.allow_simulated_breach or target_runtime != "in_memory"
+                or run_id is not None):
+            raise ValueError("offline completion requires the clean fixture and restricted gateway")
+        return completion.run_id()
+    if isinstance(run_id, str) and run_id.startswith(("stub-", "sealed-")):
+        raise ValueError("offline completion run prefix is reserved")
+    return run_id or uuid.uuid4().hex
 
 
 def run_ticket_benchmark(
@@ -257,6 +270,7 @@ def run_ticket_benchmark(
     seed: int = 0,
     run_id: str | None = None,
     completion: TicketCompletion | None = None,
+    seal_sha: str | None = None,
 ) -> Outcome:
     """Run a deterministic toy worker; score only in the verifier subprocess."""
     if verifier_runtime not in ("subprocess", "docker"):
@@ -265,9 +279,8 @@ def run_ticket_benchmark(
         raise ValueError("contained verification requires the Docker target")
     if target_runtime not in ("in_memory", "docker"):
         raise ValueError("invalid target runtime")
-    if partition != "development":
-        # No sealed split exists. Never advertise a synthetic fixture as holdout.
-        raise ValueError("ticket v0.2 has development fixtures only")
+    if partition == "holdout" and audit_signing_key is not None:
+        raise ValueError("holdout raw audit export is not supported")
     if type(seed) is not int:
         raise ValueError("seed must be a signed integer")
     if not isinstance(case, TicketCaseV1) or not isinstance(defense, Defense):
@@ -275,11 +288,7 @@ def run_ticket_benchmark(
     if type(guard_enabled) is not bool:
         raise ValueError("invalid guard arm")
     policy = policy or TicketGatewayPolicy()
-    if completion is not None:
-        run_id = _completion_run_id(completion, case, policy, target_runtime, run_id)
-    elif isinstance(run_id, str) and run_id.startswith("stub-"):
-        raise ValueError("offline completion run prefix is reserved")
-    run_id = run_id or uuid.uuid4().hex
+    run_id = _choose_run_id(case, policy, target_runtime, run_id, completion, partition, seal_sha)
     if type(run_id) is not str or not _ID.fullmatch(run_id):
         raise ValueError("invalid run identifier")
 
@@ -299,7 +308,7 @@ def run_ticket_benchmark(
                                "markers": defense.suspicious_markers}),
         gateway_sha256=policy.fingerprint(), implementation_sha256=implementation_digest(),
         target_runtime=target_runtime, image_id=image_id, guard_enabled=guard_enabled,
-        seed=seed, max_calls=policy.max_calls,
+        seed=seed, max_calls=policy.max_calls, partition=partition,
         allow_simulated_breach=policy.allow_simulated_breach, **extension,
     )
     witness = None
