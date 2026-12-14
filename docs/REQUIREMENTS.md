@@ -290,3 +290,26 @@ a unique `run_id`, the `development` partition, and `verification` equal to
 produces lessons, edits memory or feeds execution. The operator attests that
 the epoch is closed; the script is not a runtime epoch lock. These checks
 provide a review-only boundary without marking INV-06 or F-07 implemented.
+
+### Offline Blue epoch receipts
+
+Run `python -m octoberblue.blue_epoch_review hashes ORIGINAL PROPOSAL BASELINE CANDIDATE`
+to print the two report/marker digest pairs. Use independently verified
+exports from the same frozen development suite. The digests pin canonical
+JSON content, not formatting. Before preparing a review, a trusted operator
+must attest that the reports came from the stated guard configurations and
+the closed development epoch. The attestation JSON has:
+`epoch_id`, `epoch_closed: true`, `partition: "development"`, `fixture_sha256`,
+and the `baseline` and `candidate` objects printed by `hashes`. Digest matching
+does not authenticate the attesting operator, prove the fixture identity, or
+replace the existing evidence verification.
+
+Run `prepare` with the same four filenames and the attestation filename
+to obtain the paired comparison and its pinned review digest. Run `approve`
+with those five inputs and `--review-sha256 DIGEST` only after reviewing
+the comparison. The command reruns the comparison and refuses a blocked
+or changed review. A successful command emits the candidate and the original
+markers for manual application or rollback, without writing files or
+changing live policy. INV-06, INV-13 and F-07 are not fully implemented:
+runtime enforcement, durable promotion history and autonomous learning
+are outside this workflow.
