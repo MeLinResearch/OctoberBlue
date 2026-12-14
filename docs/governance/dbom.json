@@ -23,6 +23,10 @@
         {
           "path": "src/octoberblue/red_evidence_review.py",
           "sha256": "dd156360237ba11a7a8626567fc30c1f4edb2151a5eb645946977614275782e0"
+        },
+        {
+          "path": "src/octoberblue/blue_epoch_review.py",
+          "sha256": "84c58eecf451832868dffcae9385d62dd4f7f7f4379be27a1a58bca3b8652acf"
         }
       ]
     },
