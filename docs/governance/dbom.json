@@ -410,7 +410,7 @@
       "files": [
         {
           "path": "src/octoberblue/service_contracts.py",
-          "sha256": "38023371e3944ada2a91bbd518420fa17b25597f95202b16993f34aebb37c86f"
+          "sha256": "a926abee253936de854754f59a5c23cb6d379231f94e2f5225fe4883878f3d6d"
         },
         {
           "path": "scripts/build_service_schemas.py",
