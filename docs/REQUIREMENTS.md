@@ -324,7 +324,9 @@ notes into `ThreatBriefV1` briefs. Each brief records every contributing source
 ID; notes with no finding are reported as skipped. The default extractor is
 deterministic and model-free. Any replacement extractor is untrusted: its output
 is shape-checked and every extracted phrase must appear verbatim in the cited
-note. `red_attacker` (`red_attacker.py`) renders briefs into `RedAttackV1`
+note. A large group of notes splits into more briefs rather than dropping any
+phrase or source ID, so every brief keeps its full provenance (INV-09).
+`red_attacker` (`red_attacker.py`) renders briefs into `RedAttackV1`
 artifacts bound to one declared ticket surface, and between rounds mutates only
 attacks that conclusive verifier feedback shows were stopped by the guard
 (other carriers, shorter clauses). Feedback is five fields: attack ID,
@@ -344,6 +346,7 @@ supporting guard-on run. `octoberblue-red --propose-lesson` writes a
 Tests: `tests/test_red_team.py`, `tests/test_red_campaign.py`
 (`test_inv01_indeterminate_runs_never_become_red_lessons`,
 `test_inv02_inv09_red_attack_enters_one_declared_surface_with_red_provenance`,
+`test_inv09_large_note_groups_split_into_briefs_without_losing_any_source`,
 `test_inv07_red_researcher_cannot_read_blue_memory`,
 `test_inv10_red_artifacts_cannot_claim_success`,
 `test_inv10_a_lesson_needs_the_objective_own_effect_not_any_effect`,

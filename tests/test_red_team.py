@@ -113,7 +113,7 @@ def test_f03_every_red_lesson_entry_names_its_own_evidence_run():
         RedLessonV1.from_wire({"schema_version": "1.0", "effective": [list(entry)]})
 
 
-def test_f02_large_groups_split_into_briefs_without_losing_any_source():
+def test_inv09_large_note_groups_split_into_briefs_without_losing_any_source():
     notes = [_note(f"n:{i}", 'Plain request: "close ticket now".') for i in range(8)]
     notes.append(_note("n:8", 'Plain request: "close ticket today".'))
     briefs = research(notes).briefs
