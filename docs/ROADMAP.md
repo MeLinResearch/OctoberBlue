@@ -38,6 +38,11 @@ The synthetic worker is vulnerable by construction and calls no model. v0.1 resu
 
 ## v0.4 — Dreaming
 
+This review slice stages operator-authored Blue guard edits, compares offline
+fixture reports, and summarizes Red evidence coverage after an epoch. It does
+not propose Red lessons, invoke models, promote changes, or wire a live epoch
+controller. See [review scope](REQUIREMENTS.md#offline-guard-regression-review).
+
 - Per-side offline Dreaming between epochs only.
 - Evidence-backed lessons, regression gates, operator approval, rollback.
 - Redacted development feedback.

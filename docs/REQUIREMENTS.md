@@ -279,3 +279,14 @@ template for a JSON array of current markers. Fill in the add/remove lists
 and run the same command with the proposal filename as the second argument
 to print a detached candidate and its digest. Compare independently verified
 reports separately and review the result before making any manual change.
+
+### Offline Red evidence review
+
+`python -m octoberblue.red_evidence_review BATCH.json` prints aggregate
+verification coverage for a closed epoch. The input is an operator-verified
+object with `epoch_closed: true` and a `runs` array. Each row provides only
+a unique `run_id`, the `development` partition, and `verification` equal to
+`verified`, `inconclusive` or `missing`. It neither ingests raw traces nor
+produces lessons, edits memory or feeds execution. The operator attests that
+the epoch is closed; the script is not a runtime epoch lock. These checks
+provide a review-only boundary without marking INV-06 or F-07 implemented.

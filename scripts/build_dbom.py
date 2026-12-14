@@ -14,6 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RIGHTS = "MIT, authored"
 
 ASSETS = [
+    ("D16", "offline_dream_review", "Authored Blue staging and read-only Red evidence summaries",
+     "Offline operator review; no model calls or active policy writes",
+     ["src/octoberblue/blue_proposal.py", "src/octoberblue/guard_review.py",
+      "src/octoberblue/red_evidence_review.py"]),
     ("D15", "provider_http_transport", "Authored budget-gated fixed-endpoint provider transport",
      "Private credential pipes, durable single-send latch, HTTPS and bounded worker lifetime",
      ["src/octoberblue/openai_transport.py", "src/octoberblue/provider_http_worker.py"]),
