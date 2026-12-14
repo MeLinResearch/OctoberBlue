@@ -83,7 +83,10 @@
                     ]
                   },
                   "partition": {
-                    "const": "development"
+                    "enum": [
+                      "development",
+                      "holdout"
+                    ]
                   },
                   "seed": {
                     "type": "integer"

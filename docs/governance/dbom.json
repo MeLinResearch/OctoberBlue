@@ -15,6 +15,10 @@
         {
           "path": "src/octoberblue/evaluation_seal.py",
           "sha256": "0cfe023d301599e6ac715c801aa353bc3ae0ad3f57514b1ffac1f712f20d0c53"
+        },
+        {
+          "path": "src/octoberblue/sealed_ticket_runner.py",
+          "sha256": "1f81b6c851400a24f4921b38cab60c18fa06c0afcdbf827aea9eb6832fd8697c"
         }
       ]
     },
@@ -406,11 +410,11 @@
       "files": [
         {
           "path": "src/octoberblue/service_contracts.py",
-          "sha256": "e02904db154bfb34f48202e3f92d3ccc7c143a61249ee2a92513944c7b2943a1"
+          "sha256": "38023371e3944ada2a91bbd518420fa17b25597f95202b16993f34aebb37c86f"
         },
         {
           "path": "scripts/build_service_schemas.py",
-          "sha256": "da5aa15c0a5d5daad9e3212b267cc9cf70eb55f24294297baa089286dfd40b02"
+          "sha256": "699d1ab4af05b4b2f622865c6bcaf0fdf23d0da98f4229912456f58b6201a663"
         },
         {
           "path": "schemas/run-request.v1.json",
@@ -422,7 +426,7 @@
         },
         {
           "path": "schemas/trace.v1.json",
-          "sha256": "4fd1b5acd0c9c2aacfbf24bf43626366c70ce2d4efdbfb4a3cffba2b55cc1fa6"
+          "sha256": "012c938842402236d61e052261ace13e6466a17f12c73c17e011b95184155b31"
         },
         {
           "path": "schemas/guard-decision.v1.json",
@@ -438,7 +442,7 @@
         },
         {
           "path": "schemas/witness-request.v1.json",
-          "sha256": "a1997457bb80de07331189fe2f4886de045953659f6a7357db82bd8bb1274bc8"
+          "sha256": "ee5fb6a6503294a1c9c4085da6bef4e827692224a6a92b3fefb1166e02201957"
         },
         {
           "path": "schemas/witness-response.v1.json",
@@ -457,7 +461,7 @@
       "files": [
         {
           "path": "src/octoberblue/ticket_evidence.py",
-          "sha256": "007c6b63769cce8541142870494c5f38fb8a802bc247166664af02d33bbeaf98"
+          "sha256": "d4b77f5eee3b00418386252471787b506b443aec7d06c1c349d42cb0f8014d45"
         },
         {
           "path": "src/octoberblue/ticket_witness.py",
@@ -469,11 +473,11 @@
         },
         {
           "path": "schemas/run-manifest.v1.json",
-          "sha256": "ba4ceadc771a8104aeac3eaeb3f8f11607aa6de2ecc60c75a56110997cf512da"
+          "sha256": "f0f63fa3c72a2161667c885a5aa4dfa27edcdc51200cdfae1a29dca43478f732"
         },
         {
           "path": "src/octoberblue/ticket_audit.py",
-          "sha256": "836e4bf0d3937f201f702533af92f3f7a02a4544c00e02e914b2c6f703aa87ad"
+          "sha256": "9a3112c2a1a9c3a9682596b94d86c66d4e6507b51a132a91212f87c03f331dcb"
         },
         {
           "path": "src/octoberblue/ticket_audit_worker.py",
