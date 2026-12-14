@@ -1,4 +1,4 @@
-"""Offline Blue configuration history; never read or write active runtime policy."""
+"""Host-owned version history and offline Blue epoch pin storage."""
 
 import json
 import sqlite3
@@ -14,7 +14,7 @@ def _history(path):
         tables = {row[0] for row in conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
         )}
-        if tables - {"blue_versions"}:
+        if tables - {"blue_versions", "blue_epochs"}:
             raise ValueError("expected a dedicated Blue history database")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS blue_versions (
@@ -26,6 +26,14 @@ def _history(path):
                 review_sha256 TEXT UNIQUE
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS blue_epochs (
+                epoch_id TEXT PRIMARY KEY,
+                version INTEGER NOT NULL REFERENCES blue_versions(version),
+                marker_sha256 TEXT NOT NULL,
+                closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0, 1))
+            )
+            """)
         yield conn
 
 
