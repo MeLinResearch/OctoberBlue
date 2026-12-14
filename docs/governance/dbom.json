@@ -85,11 +85,15 @@
         },
         {
           "path": "src/octoberblue/blue_history.py",
-          "sha256": "e2346076b470096a30fbd70496f3f5f82d9b465397ec76f7ecec57c89bde19ae"
+          "sha256": "23df17a6100956de4c3d94dfa0f64fe6c36c5c61e172ed31cfc522ebc3d8df65"
         },
         {
           "path": "src/octoberblue/blue_epoch.py",
-          "sha256": "da1936da9646899792cd65f6da13b1c78caee32e544459b805a535553c32b320"
+          "sha256": "62899903ee62f88086ac12bc30ba616a825842e9e6d1be7429c304e24afd7d06"
+        },
+        {
+          "path": "src/octoberblue/blue_evidence.py",
+          "sha256": "fa09f4992cb516eb3e6baeaae7f9e79bb4e1499a0ba3f987069c412512ca5e32"
         }
       ]
     },
@@ -235,7 +239,7 @@
       "files": [
         {
           "path": "src/octoberblue/cli.py",
-          "sha256": "590e86f1bbdc176e0a8267a312719d1405226aee701a07757f6c2dc8deeb7971"
+          "sha256": "568875b25c0cd97fd38ec1c5b5f735d331117b60d9bce77eccfb9b1598effefb"
         }
       ]
     },
@@ -269,7 +273,7 @@
         },
         {
           "path": "src/octoberblue/store.py",
-          "sha256": "a0d9471f70bd1c1b73bfff9b979717d314459d9b638a27a08415f03e15352c64"
+          "sha256": "cea3d5f2dc85576da4295394ac8cfb02bf6236f1f5c1f5a6e74c9b9db8b6789e"
         }
       ]
     },
