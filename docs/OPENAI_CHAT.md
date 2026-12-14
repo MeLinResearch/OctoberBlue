@@ -66,3 +66,31 @@ at 1 MB, stderr at 1 KiB and total worker lifetime (including DNS, TLS, stalled
 writes and slow reads) at the configured deadline, at most 120 seconds. Allow
 cleanup time after cancellation. Review transport/worker dependencies alongside
 the profile; its source-file pin alone is not a dependency closure or OS sandbox.
+
+## Clean ticket rehearsal
+
+Run the mock transport with a new directory for its isolated SQLite records.
+It performs normal admission, reservation, dispatch and settlement against an
+authored response. The dollar amount shown is simulated, and no provider is
+contacted.
+
+```sh
+work="$(mktemp -d)"
+uv run python -m octoberblue.provider_ticket "$work/rehearsal"
+```
+
+The optional scenarios `wrong`, `malformed`, and `uncertain` exercise a verified
+task failure, a settled call with unusable output, and a frozen ledger after
+a simulated timeout. An unknown provider charge is not retried and does not
+start a ticket run. No raw provider response is persisted.
+
+For host integration, `run_live_clean_ticket` requires an explicit operator
+approval, separately retained model and quote digests, an unexpired reviewed
+quote, a positive budget sufficient for the conservative reservation, and a
+credential passed through the existing private transport. There is no live
+CLI command here. The provider record and the independent witness record are
+separate; the local run ID binds the canonical completion and a
+content-free digest of the matching provider observation. This is a
+host-owned link, not a provider-signed or independently timestamped attestation.
+The witness manifest's zero-call fields refer to its own local tool phase;
+the joint report accounts for the preceding provider call separately.

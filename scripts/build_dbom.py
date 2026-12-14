@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RIGHTS = "MIT, authored"
 
 ASSETS = [
+    ("D20", "provider_ticket", "Clean synthetic provider fixture and budget-gated integration",
+     "Content-free provider receipt bound to independent ticket outcome",
+     ["src/octoberblue/provider_ticket.py"]),
     ("D19", "evaluation_seal", "Operator preregistration and private holdout commitment",
      "Pins experiment identity and thresholds without publishing holdout contents",
      ["src/octoberblue/evaluation_seal.py", "src/octoberblue/sealed_ticket_runner.py"]),

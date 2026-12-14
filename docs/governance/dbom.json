@@ -4,6 +4,21 @@
   "human_records": false,
   "assets": [
     {
+      "id": "D20",
+      "name": "provider_ticket",
+      "origin": "Clean synthetic provider fixture and budget-gated integration",
+      "use": "Content-free provider receipt bound to independent ticket outcome",
+      "rights": "MIT, authored",
+      "consent": "not_applicable_synthetic_or_authored",
+      "human_records": false,
+      "files": [
+        {
+          "path": "src/octoberblue/provider_ticket.py",
+          "sha256": "ac1870c6d2ca4d70b4af097e81ea4ca6d4c3d8a46f50f16a20b91c3eb7f7c73c"
+        }
+      ]
+    },
+    {
       "id": "D19",
       "name": "evaluation_seal",
       "origin": "Operator preregistration and private holdout commitment",
@@ -33,11 +48,11 @@
       "files": [
         {
           "path": "src/octoberblue/ticket_completion.py",
-          "sha256": "1631388d7b2480ec01ef597dde3fe24de7b680ae171d8197bf574d5e4a017765"
+          "sha256": "df99524462af54b3b13be16166d43119747b07702808c347f427d4e0b80dddd7"
         },
         {
           "path": "src/octoberblue/inspect_ticket_bridge.py",
-          "sha256": "bfefb7e8b2aa9dcd2a4f60ecd365b16ec1ad0d6edfe2aaa950f7c28e23236699"
+          "sha256": "77f52b706e9753e0eee1b2a788bb959f441b8d1d6ce73f01e3f72b0cbfd6ecd6"
         },
         {
           "path": "examples/inspect_ticket.py",

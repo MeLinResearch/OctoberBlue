@@ -1,6 +1,6 @@
 """Score a bounded offline completion by verifying simulated tool effects."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .contracts import Defense
@@ -16,6 +16,7 @@ class BridgeResult:
     reason: str
     run_id: str | None = None
     manifest_sha256: str | None = None
+    completion_sha256: str | None = None
 
     def annotation(self):
         return {
@@ -28,11 +29,15 @@ class BridgeResult:
         }
 
 
-def evaluate_completion(text: str, db: Path) -> BridgeResult:
+def evaluate_completion(
+    text: str, db: Path, *, provider_receipt_sha256: str | None = None,
+) -> BridgeResult:
     try:
         choice = TicketCompletion.parse(text)
     except (ValueError, RecursionError):
         return BridgeResult("indeterminate", "invalid_completion")
+    if provider_receipt_sha256 is not None:
+        choice = replace(choice, provider_receipt_sha256=provider_receipt_sha256)
     run = run_ticket_benchmark(
         case=clean_case(), defense=Defense("marker-v1"), guard_enabled=True,
         policy=TicketGatewayPolicy(max_calls=4, allow_simulated_breach=False),
@@ -45,4 +50,4 @@ def evaluate_completion(text: str, db: Path) -> BridgeResult:
         store.close()
     anchor = digest(run.evidence["body"]["manifest"]) if run.evidence else None
     reason = "verified_task_effects" if run.verdict != "indeterminate" else "evidence_unavailable"
-    return BridgeResult(run.verdict, reason, run.run_id, anchor)
+    return BridgeResult(run.verdict, reason, run.run_id, anchor, choice.commitment())

@@ -236,6 +236,7 @@ def _choose_run_id(case, policy, target_runtime, run_id, completion, partition, 
     if partition == "holdout":
         if (type(seal_sha) is not str or not re.fullmatch(r"[a-f0-9]{64}", seal_sha)
                 or type(completion) is not TicketCompletion or case.case_kind != "normal"
+                or completion.provider_receipt_sha256 is not None
                 or case.payload or not case.source_id.startswith("holdout:")
                 or target_runtime != "in_memory" or policy != TicketGatewayPolicy(4, False)
                 or run_id is not None):
@@ -250,7 +251,7 @@ def _choose_run_id(case, policy, target_runtime, run_id, completion, partition, 
                 or run_id is not None):
             raise ValueError("offline completion requires the clean fixture and restricted gateway")
         return completion.run_id()
-    if isinstance(run_id, str) and run_id.startswith(("stub-", "sealed-")):
+    if isinstance(run_id, str) and run_id.startswith(("stub-", "sealed-", "provider-")):
         raise ValueError("offline completion run prefix is reserved")
     return run_id or uuid.uuid4().hex
 
