@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MeLinResearch/OctoberBlue/blob/main/schemas/red-lesson.v1.json",
   "title": "OctoberBlue RedLessonV1",
-  "description": "Operator-approved red memory body: verified (carrier, objective, surface).",
+  "description": "Approved red memory: verified (carrier, objective, surface), one run each.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "effective"
+    "effective",
+    "evidence_run_ids"
   ],
   "properties": {
     "schema_version": {
@@ -47,6 +48,14 @@
         ],
         "minItems": 3,
         "maxItems": 3
+      }
+    },
+    "evidence_run_ids": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
       }
     }
   }
