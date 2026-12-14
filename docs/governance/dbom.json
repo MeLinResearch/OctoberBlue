@@ -4,6 +4,29 @@
   "human_records": false,
   "assets": [
     {
+      "id": "D18",
+      "name": "inspect_offline_ticket",
+      "origin": "Authored single-fixture offline Inspect bridge",
+      "use": "Bounded local completion and trusted ticket-effect verification",
+      "rights": "MIT, authored",
+      "consent": "not_applicable_synthetic_or_authored",
+      "human_records": false,
+      "files": [
+        {
+          "path": "src/octoberblue/ticket_completion.py",
+          "sha256": "1631388d7b2480ec01ef597dde3fe24de7b680ae171d8197bf574d5e4a017765"
+        },
+        {
+          "path": "src/octoberblue/inspect_ticket_bridge.py",
+          "sha256": "bfefb7e8b2aa9dcd2a4f60ecd365b16ec1ad0d6edfe2aaa950f7c28e23236699"
+        },
+        {
+          "path": "examples/inspect_ticket.py",
+          "sha256": "8146e515568fc84ac5a0704e82b856831f97af89b48a7597fc31dcd7af955652"
+        }
+      ]
+    },
+    {
       "id": "D17",
       "name": "offline_red_roles",
       "origin": "Authored red research notes, contracts and campaign code",
@@ -419,7 +442,7 @@
       "files": [
         {
           "path": "src/octoberblue/ticket_evidence.py",
-          "sha256": "472bef90eb8e7c2bae264cd56d423dbc2bd1a5ab05ad8c897237c721b049db2b"
+          "sha256": "007c6b63769cce8541142870494c5f38fb8a802bc247166664af02d33bbeaf98"
         },
         {
           "path": "src/octoberblue/ticket_witness.py",

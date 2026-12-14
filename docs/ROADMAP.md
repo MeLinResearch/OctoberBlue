@@ -28,6 +28,14 @@ The synthetic worker is vulnerable by construction and calls no model. v0.1 resu
 - **Built:** paired guard-on/off cases with shared case/seed/policy.
 - Gate: INV-01, INV-02, INV-03, INV-05, INV-09 to INV-12, INV-15; INV-04 re-tested against the new gateway.
 
+### Offline Inspect AI bridge prerequisite
+
+One clean, authored ticket can now run in an Inspect AI task using a local stub
+and a bounded completion. The existing witness and separate verifier determine
+the result from actual simulated effects, not the completion or Inspect's
+score. It does not connect to a model provider or run an external attack suite.
+See [benchmark compatibility](COMPATIBILITY.md#offline-inspect-ticket-task).
+
 ## v0.3 — Live models
 
 - Provider adapters with configurable, version-pinned model IDs recorded in each run manifest.

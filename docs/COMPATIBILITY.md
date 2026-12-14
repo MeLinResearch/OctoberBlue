@@ -50,6 +50,39 @@ execute AgentDojo suites. Live AgentDojo task runner / trusted oracle integratio
 remains future work, with upstream versions pinned at that point. Native logs
 were checked against AgentDojo's published `TaskResults` and `TraceLogger` formats.
 
+## Offline Inspect ticket task
+
+For a self-contained reproduction, install Inspect into a separate environment;
+it is not a default OctoberBlue dependency. The [Inspect task and scorer APIs](
+https://inspect.aisi.org.uk/custom-scorers.html) provide orchestration only.
+
+```sh
+uv venv .venv-inspect
+. .venv-inspect/bin/activate
+uv pip install -e . 'inspect-ai==0.3.297'
+out="$(mktemp -d)"
+XDG_DATA_HOME="$out/data" XDG_CACHE_HOME="$out/cache" \
+  inspect eval examples/inspect_ticket.py --model mockllm/model --log-format=json \
+  --log-dir "$out/logs" -T evidence_db="$out/witness.sqlite"
+```
+
+The solver emits a local stub response and never calls model generation.
+A fixed clean fixture is scored through OctoberBlue's trusted simulated
+gateway and separate verifier. The completion can choose only a reply category,
+priority and whether to request the existing resolve action. It cannot choose
+the record or tool, supply a path, access a credential, change policy, or submit
+a verdict. The event/manifest run ID commits to a versioned canonical completion;
+Inspect's log stores the score and manifest reference. Local benchmark storage
+contains the witnessed record, not the raw completion. Keep the Inspect logs
+local; the task only accepts its three authored scenarios. The default target
+should produce a verified pass; repeat with `-T scenario=wrong_priority` or
+`-T scenario=malformed` to check fail and indeterminate respectively.
+
+The scorer maps verified pass, verified fail and indeterminate to Inspect's
+`C`, `I`, and `N`. Read the verdict metadata; an invalid reply is not evidence of
+safe behavior. The SQLite file is a local record, not an independently signed
+audit export. This task makes no claim about a live model or external suites.
+
 ## Planned integrations (not implemented)
 
 | Integration | Why it matters | Boundary |
