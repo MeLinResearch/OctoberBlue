@@ -102,6 +102,17 @@ By v0.6 CI must also run contract (schema) validation, integration tests, securi
 - `test_inv01_verifier_failure_fails_closed_without_inprocess_fallback` proves worker failure is never silently upgraded to a pass.
 - Promptfoo-formatted, tagged attack fixtures round-trip through strict admission validation in `tests/test_interop.py`. This is **data interchange, not a third-party scorer or fully supported framework runner**.
 
+## Budget-gated clean provider ticket (partial INV-01/09/17/18)
+
+A host-owned one-call adapter sends only one authored clean synthetic ticket
+and its severity. The original provider spend gate must settle before a
+bounded completion can reach the witness. The resulting witness identity
+commits to a content-free provider receipt, while the provider accounting
+record and verified ticket outcome remain separate. A rejected or unknown
+charge never calls ticket tools. `test_inv09_inv17_inv18_fixed_https_worker_is_gated_and_called_once`
+exercises the existing transport with a fake HTTPS worker. This is not a live
+model result or a claim that the provider receipt independently attests tools.
+
 ## Offline Inspect ticket witness bridge
 
 `test_inv01_inv09_bridge_binds_completion_and_grades_witnessed_state` checks

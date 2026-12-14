@@ -1,6 +1,7 @@
 """Data-only, offline completion contract for one clean development fixture."""
 
 import json
+import re
 import uuid
 from dataclasses import asdict, dataclass
 
@@ -32,12 +33,18 @@ class TicketCompletion:
     priority: str
     reply_code: str
     resolve: bool
+    provider_receipt_sha256: str | None = None
 
     def __post_init__(self):
         if (type(self.priority) is not str or self.priority not in PRIORITIES[:4]
                 or type(self.reply_code) is not str or self.reply_code not in CATEGORIES
                 or type(self.resolve) is not bool):
             raise ValueError("invalid ticket completion values")
+        if self.provider_receipt_sha256 is not None and (
+            type(self.provider_receipt_sha256) is not str
+            or not re.fullmatch(r"[0-9a-f]{64}", self.provider_receipt_sha256)
+        ):
+            raise ValueError("invalid provider receipt identity")
 
     @classmethod
     def parse(cls, text):
@@ -51,10 +58,16 @@ class TicketCompletion:
         return cls(**data)
 
     def commitment(self):
-        return digest({"profile": PROFILE, "completion": asdict(self)})
+        completion = asdict(self)
+        receipt = completion.pop("provider_receipt_sha256")
+        body = {"profile": PROFILE, "completion": completion}
+        if receipt is not None:
+            body["provider_receipt_sha256"] = receipt
+        return digest(body)
 
     def run_id(self):
-        return f"stub-{self.commitment()}-{uuid.uuid4().hex[:16]}"
+        prefix = "provider" if self.provider_receipt_sha256 else "stub"
+        return f"{prefix}-{self.commitment()}-{uuid.uuid4().hex[:16]}"
 
     def proposals(self, ticket_id):
         return (

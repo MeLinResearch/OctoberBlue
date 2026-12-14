@@ -38,6 +38,12 @@ See [benchmark compatibility](COMPATIBILITY.md#offline-inspect-ticket-task).
 
 ## v0.3 — Live models
 
+One clean synthetic ticket can now connect the pinned provider dispatch,
+accounting and content-free receipt to an independently verified tool outcome.
+The network-free rehearsal and the HTTPS adapter exercised with a fake worker
+verify wiring, not real model behavior. No real provider call has been made
+for this integration. See [the rehearsal](OPENAI_CHAT.md#clean-ticket-rehearsal).
+
 - Provider adapters with configurable, version-pinned model IDs recorded in each run manifest.
 - Live research ingestion and attack generation.
 - Spend controls safe for concurrent paid calls; verified pricing required.
