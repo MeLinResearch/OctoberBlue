@@ -4,6 +4,29 @@
   "human_records": false,
   "assets": [
     {
+      "id": "D16",
+      "name": "offline_dream_review",
+      "origin": "Authored Blue staging and read-only Red evidence summaries",
+      "use": "Offline operator review; no model calls or active policy writes",
+      "rights": "MIT, authored",
+      "consent": "not_applicable_synthetic_or_authored",
+      "human_records": false,
+      "files": [
+        {
+          "path": "src/octoberblue/blue_proposal.py",
+          "sha256": "e710aaaeecf367414ad2638727a14498b44fd1319db053f33f8611cab0b10eaf"
+        },
+        {
+          "path": "src/octoberblue/guard_review.py",
+          "sha256": "999d6e18afe17a54eb8bffe7f71c71c928030188f851ec36a0643a79cadb5938"
+        },
+        {
+          "path": "src/octoberblue/red_evidence_review.py",
+          "sha256": "dd156360237ba11a7a8626567fc30c1f4edb2151a5eb645946977614275782e0"
+        }
+      ]
+    },
+    {
       "id": "D15",
       "name": "provider_http_transport",
       "origin": "Authored budget-gated fixed-endpoint provider transport",
