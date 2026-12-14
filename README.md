@@ -1,15 +1,17 @@
+# OctoberBlue — AI agent security benchmark
+
+OctoberBlue is a Python harness for **AI agent evaluation and red teaming**. It tests whether guardrails stop **indirect prompt injection** without blocking legitimate tool use.
+
 <p align="center">
   <img src="docs/assets/octoberblue-hero.svg" alt="OctoberBlue. Red attacks, blue defends, only the evidence decides. Red-side agents send an attack through an untrusted surface into a sandboxed target; the blue guard filters it; a trusted gateway denies the unauthorized tool call; an independent verifier scores the run from recorded events, not from any agent's claim." width="100%">
 </p>
 
-**OctoberBlue is a research testbed for seeing whether AI attackers and defenders can improve through experience without breaking legitimate tasks.** A red team researches threats and creates attacks; a blue team researches and applies defenses to a fixed target agent. A trusted harness controls each experiment, a gateway checks every tool action, and a deterministic verifier scores what happened from recorded actions and state changes.
+The [offline benchmark](docs/TICKET_BENCHMARK.md) runs each synthetic support ticket with the guardrail on and off. A deterministic verifier scores task completion and unauthorized actions separately using recorded tool calls and state changes. **Resolving a ticket while leaking data fails. Blocking the entire task fails too.**
 
-The core learning loop is **Dreaming**: between rounds, each side uses verified development results to propose lessons for its own private memory. Tests and operator approval gate any change; sealed evaluation cases stay out of learning. Spending starts at zero, and runs are designed to be reproducible and auditable.
-
-**Today’s implementation is still a contained synthetic testbed:** it has benchmark and verification components, while live research agents and the full Dreaming loop remain planned.
+**Dreaming** asks what agents should remember between rounds. The red and blue teams keep separate memories. Each can propose lessons from verified runs. Proposed guardrail changes must pass [regression testing and human review](docs/REQUIREMENTS.md#offline-blue-lesson-drafting-and-approval) before they can take effect. Neither team learns from sealed test cases.
 
 [![CI](https://github.com/MeLinResearch/OctoberBlue/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MeLinResearch/OctoberBlue/actions/workflows/ci.yml)
-**Python 3.11+** · **MIT** · **v0.2 development: in-memory synthetic benchmark, no live models**
+**Python 3.11+** · **MIT** · **Synthetic benchmark** · **No LLM or API key required** · [Roadmap](docs/ROADMAP.md)
 
 <p align="center">
   <img src="docs/assets/octoberblue-glance.svg" alt="At a glance: the red side researches and builds attacks; the blue side researches and runs a guard; a deterministic verifier scores outcomes from evidence; the default model budget is zero dollars with a hard stop." width="100%">
