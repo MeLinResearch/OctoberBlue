@@ -85,7 +85,7 @@
         },
         {
           "path": "src/octoberblue/blue_history.py",
-          "sha256": "23df17a6100956de4c3d94dfa0f64fe6c36c5c61e172ed31cfc522ebc3d8df65"
+          "sha256": "d9f0e5d9b1d22aa8367636821827e99322fbb04ebf13e7a233e719438c2b601d"
         },
         {
           "path": "src/octoberblue/blue_epoch.py",
@@ -94,6 +94,10 @@
         {
           "path": "src/octoberblue/blue_evidence.py",
           "sha256": "fa09f4992cb516eb3e6baeaae7f9e79bb4e1499a0ba3f987069c412512ca5e32"
+        },
+        {
+          "path": "src/octoberblue/blue_lesson.py",
+          "sha256": "330620a223ebab53f952faebb49238ffe9447a61ad54297a16667688ff75aab4"
         }
       ]
     },
