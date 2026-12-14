@@ -45,7 +45,10 @@ runner uses a Blue version pinned at operator-controlled epoch start; approval
 and rollback affect only future epochs. Red review summarizes evidence coverage
 after an epoch. Signed Blue ticket batches register witness anchors automatically;
 a closed epoch can export redacted, independently replayed development outcomes.
-No model is called and closure remains operator-controlled. See
+A local Blue lesson drafter can turn paired results into marker edits on
+authored fixtures, rerun the entire development suite, and accept explicit
+operator approval for the next epoch. It can also vet an externally drafted
+proposal. No model is called and closure remains operator-controlled. See
 [review scope](REQUIREMENTS.md#offline-blue-epoch-receipts).
 
 - Per-side offline Dreaming between epochs only.
