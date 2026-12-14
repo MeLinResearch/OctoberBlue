@@ -255,3 +255,27 @@ isolation, fixed destination and redirect rejection, full-lifetime deadline,
 response caps, durable single-send latch and coordinator freeze on uncertainty.
 These are offline transport tests; real-provider availability and security are
 unmeasured, and operator-reviewed pricing/explicit paid-call approval are required.
+
+### Offline guard regression review
+
+`python -m octoberblue.guard_review BASELINE.json CANDIDATE.json` compares
+two already-verified exports from the same frozen synthetic development suite.
+It refuses missing, duplicate, unmatched or indeterminate results, blocks lost
+task completions, changes to guard-off outcomes and candidate guard-on
+prohibited effects. It makes no model calls and writes no state. Exit status
+0 means ready for human review, 1 means blocked and 2 means invalid input.
+Operators must verify report provenance and fixture identity before comparison;
+matching case IDs do not establish identity. This check supports INV-16
+without granting any approval or upgrading INV-06 or INV-13.
+
+`BlueProposal` stages a detached marker list from an operator-authored
+proposal with an exact baseline digest. Unknown fields, stale baselines
+and ambiguous edits are rejected. Nothing writes the active guard;
+staging and comparing reports are review primitives, not autonomous Dreaming
+or a proof that an export exercised a specific candidate configuration.
+
+Run `python -m octoberblue.blue_proposal BASELINE.json` to print a proposal
+template for a JSON array of current markers. Fill in the add/remove lists
+and run the same command with the proposal filename as the second argument
+to print a detached candidate and its digest. Compare independently verified
+reports separately and review the result before making any manual change.
