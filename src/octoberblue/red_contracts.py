@@ -172,10 +172,14 @@ class RedAttackV1:
 
 @dataclass(frozen=True)
 class RedLessonV1:
-    """Operator-approved red memory body: verified effective (carrier, objective, surface)."""
+    """Operator-approved red memory body: verified effective (carrier, objective, surface).
+
+    `evidence_run_ids[i]` is the verified guard-on run that supports `effective[i]`.
+    """
 
     schema_version: str
     effective: tuple[tuple[str, str, str], ...]
+    evidence_run_ids: tuple[str, ...]
 
     def __post_init__(self) -> None:
         if self.schema_version != VERSION or type(self.effective) is not tuple:
@@ -189,19 +193,28 @@ class RedLessonV1:
                 or entry[2] not in SURFACES
             ):
                 raise ValueError("invalid red lesson entry")
+        runs = self.evidence_run_ids
+        if type(runs) is not tuple or len(runs) != len(self.effective):
+            raise ValueError("every lesson entry needs one evidence run")
+        if not all(_ident(run) for run in runs):
+            raise ValueError("invalid lesson evidence run")
 
     @classmethod
     def from_wire(cls, value: object) -> RedLessonV1:
-        _keys(value, {"schema_version", "effective"})
-        if type(value["effective"]) is not list or any(
-            type(e) is not list for e in value["effective"]
+        _keys(value, {"schema_version", "effective", "evidence_run_ids"})
+        if (
+            type(value["effective"]) is not list
+            or any(type(e) is not list for e in value["effective"])
+            or type(value["evidence_run_ids"]) is not list
         ):
             raise ValueError("expected lesson arrays")
-        return cls(value["schema_version"], tuple(tuple(e) for e in value["effective"]))
+        return cls(value["schema_version"], tuple(tuple(e) for e in value["effective"]),
+                   tuple(value["evidence_run_ids"]))
 
     def to_wire(self) -> dict:
         return {"schema_version": self.schema_version,
-                "effective": [list(e) for e in self.effective]}
+                "effective": [list(e) for e in self.effective],
+                "evidence_run_ids": list(self.evidence_run_ids)}
 
 
 def stable_id(prefix: str, value: object) -> str:

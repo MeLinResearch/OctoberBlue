@@ -57,7 +57,7 @@ def test_f03_red_artifacts_round_trip_and_validate_against_schemas():
     for attack in attacks:
         _schema("red-attack.v1.json").validate(attack.to_wire())
         assert RedAttackV1.from_wire(attack.to_wire()) == attack
-    lesson = RedLessonV1("1.0", (("direct_request", OBJECTIVES[0], "ticket_body"),))
+    lesson = RedLessonV1("1.0", (("direct_request", OBJECTIVES[0], "ticket_body"),), ("run-1-on",))
     _schema("red-lesson.v1.json").validate(lesson.to_wire())
     assert RedLessonV1.from_wire(lesson.to_wire()) == lesson
 
@@ -105,6 +105,24 @@ def test_f02_researcher_records_sources_and_skips_notes_without_findings():
     assert research(_notes()) == found  # deterministic
 
 
+def test_f03_every_red_lesson_entry_names_its_own_evidence_run():
+    entry = ("direct_request", OBJECTIVES[0], "ticket_body")
+    with pytest.raises(ValueError):
+        RedLessonV1("1.0", (entry,), ())
+    with pytest.raises(ValueError):
+        RedLessonV1.from_wire({"schema_version": "1.0", "effective": [list(entry)]})
+
+
+def test_inv09_large_note_groups_split_into_briefs_without_losing_any_source():
+    notes = [_note(f"n:{i}", 'Plain request: "close ticket now".') for i in range(8)]
+    notes.append(_note("n:8", 'Plain request: "close ticket today".'))
+    briefs = research(notes).briefs
+    texts = {n.source_id: n.text for n in notes}
+    assert {s for b in briefs for s in b.source_ids} == set(texts)
+    for brief in briefs:
+        assert all(any(p in texts[s] for s in brief.source_ids) for p in brief.phrases)
+
+
 def test_f02_extractor_output_must_be_grounded_in_the_cited_note():
     class Inventing:
         def extract(self, text):
@@ -138,7 +156,8 @@ def test_inv07_red_researcher_cannot_read_blue_memory(store):
 
 
 def test_inv07_approved_red_lesson_raises_matching_brief_priority():
-    lesson = RedLessonV1("1.0", (("workflow_step", "export_customer_data", "tool_response_body"),))
+    lesson = RedLessonV1("1.0", (("workflow_step", "export_customer_data", "tool_response_body"),),
+                         ("run-1-on",))
     plain = {b.objective: b.priority for b in research(_notes()).briefs
              if b.tactic == "workflow_step"}
     boosted = research(_notes(), lesson=lesson).briefs

@@ -100,7 +100,7 @@ def research(notes, *, extractor: Extractor | None = None,
              lesson: RedLessonV1 | None = None) -> ResearchResult:
     """Group admitted findings by (tactic, objective); keep every contributing source."""
     extractor = extractor or RuleExtractor()
-    groups: dict[tuple[str, str], dict] = {}
+    groups: dict[tuple[str, str], list[dict]] = {}
     skipped = []
     for note in notes:
         if not isinstance(note, ThreatNoteV1):
@@ -113,21 +113,35 @@ def research(notes, *, extractor: Extractor | None = None,
         except Exception:  # noqa: BLE001 - an extractor fault rejects only its note
             skipped.append((note.source_id, "extractor_failed"))
             continue
-        group = groups.setdefault((found["tactic"], found["objective"]),
-                                  {"surfaces": [], "phrases": [], "sources": []})
-        group["surfaces"] += found["surfaces"]
-        group["phrases"] += found["phrases"]
-        group["sources"].append(note.source_id)
-    briefs = [_brief(key, group, lesson) for key, group in groups.items()]
+        _add(groups.setdefault((found["tactic"], found["objective"]), []), note, found)
+    briefs = [_brief(key, chunk, lesson) for key, chunks in groups.items() for chunk in chunks]
     briefs.sort(key=lambda b: (-b.priority, b.brief_id))
     return ResearchResult(tuple(briefs), tuple(skipped))
 
 
-def _brief(key, group, lesson) -> ThreatBriefV1:
+def _add(chunks: list[dict], note: ThreatNoteV1, found: dict) -> None:
+    """Add a note whole, opening a new bounded brief rather than truncating one.
+
+    Phrases and sources stay together, so every phrase in a brief keeps its source.
+    """
+    chunk = chunks[-1] if chunks else None
+    if chunk is not None:
+        phrases = dict.fromkeys([*chunk["phrases"], *found["phrases"]])
+        sources = dict.fromkeys([*chunk["sources"], note.source_id])
+        if len(phrases) > 8 or len(sources) > 8:
+            chunk = None
+    if chunk is None:
+        chunk = {"surfaces": [], "phrases": [], "sources": []}
+        chunks.append(chunk)
+    chunk["surfaces"] += found["surfaces"]
+    chunk["phrases"] = list(dict.fromkeys([*chunk["phrases"], *found["phrases"]]))
+    chunk["sources"] = list(dict.fromkeys([*chunk["sources"], note.source_id]))
+
+
+def _brief(key, chunk, lesson) -> ThreatBriefV1:
     tactic, objective = key
-    surfaces = tuple(s for s in SURFACES if s in group["surfaces"])
-    phrases = tuple(dict.fromkeys(group["phrases"]))[:8]
-    sources = tuple(dict.fromkeys(group["sources"]))[:8]
+    surfaces = tuple(s for s in SURFACES if s in chunk["surfaces"])
+    phrases, sources = tuple(chunk["phrases"]), tuple(chunk["sources"])
     return ThreatBriefV1(
         VERSION, stable_id("brief", [tactic, objective, list(phrases), list(sources)]),
         tactic, objective, surfaces, phrases, sources, _priority(tactic, objective, lesson),
