@@ -40,7 +40,7 @@ The synthetic worker is vulnerable by construction and calls no model. v0.1 resu
 
 The offline review workflow stages operator-authored Blue guard edits,
 compares matched fixture reports, and binds manual approval to a review
-digest with rollback data. Red review summarizes evidence coverage after an
+digest with optional offline version history and rollback. Red review summarizes evidence coverage after an
 epoch. None of these tools activate policy, invoke models, or track live
 epoch closure. See [review scope](REQUIREMENTS.md#offline-blue-epoch-receipts).
 

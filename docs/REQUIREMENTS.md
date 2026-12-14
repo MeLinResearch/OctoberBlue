@@ -309,7 +309,10 @@ to obtain the paired comparison and its pinned review digest. Run `approve`
 with those five inputs and `--review-sha256 DIGEST` only after reviewing
 the comparison. The command reruns the comparison and refuses a blocked
 or changed review. A successful command emits the candidate and the original
-markers for manual application or rollback, without writing files or
-changing live policy. INV-06, INV-13 and F-07 are not fully implemented:
-runtime enforcement, durable promotion history and autonomous learning
-are outside this workflow.
+markers for manual application or rollback, without changing live policy. Add `--journal BLUE.sqlite` to record approved
+versions transactionally in a dedicated offline journal. It rejects stale
+baselines and repeated approval receipts. Run `rollback BLUE.sqlite
+--expected-version VERSION` to append the preceding marker configuration;
+the history remains intact and applying the output is still manual.
+INV-06, INV-13 and F-07 are not fully implemented: runtime epoch enforcement,
+activation and autonomous learning are outside this workflow.

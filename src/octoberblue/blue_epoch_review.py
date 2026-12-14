@@ -4,10 +4,12 @@ import argparse
 import hashlib
 import json
 import re
+import sqlite3
 import sys
 from copy import deepcopy
 from pathlib import Path
 
+from .blue_history import record_approval, rollback
 from .blue_proposal import BlueProposal, markers_digest
 from .guard_review import compare_reports
 
@@ -102,7 +104,7 @@ def _read(path):
     return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_strict_json)
 
 
-def main(argv=None):
+def _parser():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("hashes", "prepare", "approve"):
@@ -113,24 +115,38 @@ def main(argv=None):
             cmd.add_argument("attestation", type=Path)
         if name == "approve":
             cmd.add_argument("--review-sha256", required=True)
-    args = parser.parse_args(argv)
+            cmd.add_argument("--journal", type=Path)
+    cmd = commands.add_parser("rollback")
+    cmd.add_argument("journal", type=Path)
+    cmd.add_argument("--expected-version", type=int, required=True)
+    return parser
+
+
+def _run(args):
+    if args.command == "rollback":
+        return rollback(args.journal, args.expected_version)
+    common = tuple(_read(path) for path in (
+        args.original, args.proposal, args.baseline_report, args.candidate_report
+    ))
+    if args.command == "hashes":
+        return _input_hashes(*common)
+    if args.command == "prepare":
+        return prepare(*common, _read(args.attestation))
+    result = approve(*common, _read(args.attestation), args.review_sha256)
+    if args.journal is not None:
+        result["journal"] = record_approval(args.journal, result)
+    return result
+
+
+def main(argv=None):
+    args = _parser().parse_args(argv)
     try:
-        common = tuple(_read(path) for path in (
-            args.original, args.proposal, args.baseline_report, args.candidate_report
-        ))
-        if args.command == "hashes":
-            result = _input_hashes(*common)
-        elif args.command == "prepare":
-            result = prepare(*common, _read(args.attestation))
-        else:
-            result = approve(*common, _read(args.attestation), args.review_sha256)
-    except (OSError, ValueError) as exc:
+        result = _run(args)
+    except (OSError, ValueError, sqlite3.Error) as exc:
         print(f"Blue epoch review refused: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2))
-    return int(
-        args.command == "prepare" and result["comparison"]["status"] == "blocked"
-    )
+    return int(args.command == "prepare" and result["comparison"]["status"] == "blocked")
 
 
 if __name__ == "__main__":
