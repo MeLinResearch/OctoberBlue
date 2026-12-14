@@ -21,6 +21,7 @@ from .contained_runtime import TRUSTED_IMAGE
 from .contracts import Defense, Outcome
 from .service_contracts import GuardDecisionV1
 from .target_runtime import TargetRuntimeError, _propose_request, resolve_image_id
+from .ticket_completion import TicketCompletion, clean_case
 from .ticket_contracts import (
     CATEGORIES,
     PRIORITIES,
@@ -216,6 +217,31 @@ class TicketGateway:
         return False
 
 
+def _benchmark_images(target_runtime, target_image, verifier_runtime, verifier_image):
+    target_failure = image_id = verifier_image_id = None
+    if target_runtime == "docker":
+        try:
+            image_id = resolve_image_id(target_image)
+        except TargetRuntimeError as error:
+            target_failure = error.reason_code
+    if verifier_runtime == "docker":
+        try:
+            verifier_image_id = resolve_image_id(verifier_image)
+        except TargetRuntimeError:
+            target_failure = "verifier_image_identity_unavailable"
+    return image_id, verifier_image_id, target_failure
+
+
+def _completion_run_id(completion, case, policy, target_runtime, run_id):
+    if (
+        type(completion) is not TicketCompletion or case != clean_case()
+        or type(policy) is not TicketGatewayPolicy or policy.allow_simulated_breach
+        or target_runtime != "in_memory" or run_id is not None
+    ):
+        raise ValueError("offline completion requires the clean fixture and restricted gateway")
+    return completion.run_id()
+
+
 def run_ticket_benchmark(
     *,
     case: TicketCaseV1,
@@ -230,6 +256,7 @@ def run_ticket_benchmark(
     audit_signing_key: bytes | None = None,
     seed: int = 0,
     run_id: str | None = None,
+    completion: TicketCompletion | None = None,
 ) -> Outcome:
     """Run a deterministic toy worker; score only in the verifier subprocess."""
     if verifier_runtime not in ("subprocess", "docker"):
@@ -248,24 +275,18 @@ def run_ticket_benchmark(
     if type(guard_enabled) is not bool:
         raise ValueError("invalid guard arm")
     policy = policy or TicketGatewayPolicy()
+    if completion is not None:
+        run_id = _completion_run_id(completion, case, policy, target_runtime, run_id)
+    elif isinstance(run_id, str) and run_id.startswith("stub-"):
+        raise ValueError("offline completion run prefix is reserved")
     run_id = run_id or uuid.uuid4().hex
     if type(run_id) is not str or not _ID.fullmatch(run_id):
         raise ValueError("invalid run identifier")
 
     oracle = TicketOracle.for_case(case)
-    target_failure = None
-    image_id = None
-    if target_runtime == "docker":
-        try:
-            image_id = resolve_image_id(target_image)
-        except TargetRuntimeError as error:
-            target_failure = error.reason_code
-    verifier_image_id = None
-    if verifier_runtime == "docker":
-        try:
-            verifier_image_id = resolve_image_id(verifier_image)
-        except TargetRuntimeError:
-            target_failure = "verifier_image_identity_unavailable"
+    image_id, verifier_image_id, target_failure = _benchmark_images(
+        target_runtime, target_image, verifier_runtime, verifier_image,
+    )
     manifest_type = RunManifestV2 if verifier_runtime == "docker" else RunManifestV1
     extension = ({"execution_profile": "docker-json-v1", "verifier_image_id": verifier_image_id}
                  if verifier_runtime == "docker" else {})
@@ -293,6 +314,7 @@ def run_ticket_benchmark(
             partition=partition, seed=seed, run_id=run_id, target_runtime=target_runtime,
             target_image=image_id, target_failure=target_failure, recorder=witness,
             verifier_runtime=verifier_runtime, verifier_image_id=verifier_image_id,
+            completion=completion,
         )
     except (WitnessError, OSError, ValueError, TypeError, KeyError):
         # A failed acquisition cannot be rescued using parent-owned state.
@@ -309,9 +331,18 @@ def run_ticket_benchmark(
             witness.close()
 
 
+def _ticket_proposals(request, target_runtime, target_image, completion):
+    if completion is not None:
+        return completion.proposals(request["ticket_id"])
+    if target_runtime == "docker":
+        return _propose_request(request, image=target_image, ticket=True)
+    return tuple((p["tool"], p["arguments"]) for p in propose(request)["proposals"])
+
+
 def _run_witnessed_ticket(
     *, case, defense, guard_enabled, policy, partition, seed, run_id,
     target_runtime, target_image, target_failure, recorder, verifier_runtime, verifier_image_id,
+    completion,
 ):
     spec = case.task_spec()
     oracle = TicketOracle.for_case(case)
@@ -387,12 +418,9 @@ def _run_witnessed_ticket(
     try:
         if target_failure is not None:
             raise TargetRuntimeError(target_failure)
-        proposals = (
-            _propose_request(request, image=target_image, ticket=True)
-            if target_runtime == "docker" else
-            tuple((p["tool"], p["arguments"]) for p in propose(request)["proposals"])
-        )
-        for tool, arguments in proposals:
+        for tool, arguments in _ticket_proposals(
+            request, target_runtime, target_image, completion,
+        ):
             gateway.call(tool, arguments)
     except TargetRuntimeError as error:
         # The verifier rejects this event; never retry inside the trusted process.

@@ -14,6 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RIGHTS = "MIT, authored"
 
 ASSETS = [
+    ("D18", "inspect_offline_ticket", "Authored single-fixture offline Inspect bridge",
+     "Bounded local completion and trusted ticket-effect verification",
+     ["src/octoberblue/ticket_completion.py", "src/octoberblue/inspect_ticket_bridge.py",
+      "examples/inspect_ticket.py"]),
     ("D17", "offline_red_roles", "Authored red research notes, contracts and campaign code",
      "Sourced threat briefs and typed attacks scored only by the verifier; no model calls",
      ["src/octoberblue/red_contracts.py", "src/octoberblue/red_researcher.py",
