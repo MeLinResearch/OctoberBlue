@@ -41,14 +41,15 @@ def _pin(epoch_id, version, digest, serialized):
     return BlueEpoch(epoch_id, version, digest, Defense(f"blue-v{version}", tuple(markers)))
 
 
-def _open_pin(conn, epoch_id):
+def _epoch_pin(conn, epoch_id, *, closed):
     row = conn.execute("""
         SELECT e.version, e.marker_sha256, v.markers, v.marker_sha256
         FROM blue_epochs e LEFT JOIN blue_versions v ON e.version = v.version
-        WHERE e.epoch_id = ? AND e.closed = 0
-    """, (epoch_id,)).fetchone()
+        WHERE e.epoch_id = ? AND e.closed = ?
+    """, (epoch_id, int(closed))).fetchone()
     if row is None:
-        raise ValueError("requested Blue epoch is not open")
+        state = "closed" if closed else "open"
+        raise ValueError(f"requested Blue epoch is not {state}")
     version, digest, serialized, version_digest = row
     if digest != version_digest:
         raise ValueError("Blue epoch version digest mismatch")
@@ -81,7 +82,7 @@ def load_epoch(path, epoch_id):
         raise ValueError("Blue history does not exist")
     uri = path.resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as conn:
-        return _open_pin(conn, epoch_id)
+        return _epoch_pin(conn, epoch_id, closed=False)
 
 
 def close_epoch(path, epoch_id):
@@ -90,7 +91,7 @@ def close_epoch(path, epoch_id):
     if not path.is_file():
         raise ValueError("Blue history does not exist")
     with _history(path) as conn:
-        pin = _open_pin(conn, epoch_id)
+        pin = _epoch_pin(conn, epoch_id, closed=False)
         conn.execute("UPDATE blue_epochs SET closed = 1 WHERE epoch_id = ?", (epoch_id,))
         return pin
 

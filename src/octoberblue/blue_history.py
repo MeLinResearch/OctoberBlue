@@ -14,7 +14,7 @@ def _history(path):
         tables = {row[0] for row in conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table'"
         )}
-        if tables - {"blue_versions", "blue_epochs"}:
+        if tables - {"blue_versions", "blue_epochs", "blue_evidence_runs"}:
             raise ValueError("expected a dedicated Blue history database")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS blue_versions (
@@ -34,6 +34,14 @@ def _history(path):
                 closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0, 1))
             )
             """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS blue_evidence_runs (
+                run_id TEXT PRIMARY KEY,
+                epoch_id TEXT NOT NULL REFERENCES blue_epochs(epoch_id),
+                manifest_sha256 TEXT NOT NULL,
+                key_id TEXT NOT NULL
+            )
+        """)
         yield conn
 
 

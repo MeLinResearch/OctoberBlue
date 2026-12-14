@@ -337,8 +337,30 @@ history file. Digests check consistency, not host tampering or operator identity
 `test_inv06_inv13_runner_activates_approval_only_at_next_epoch` covers persisted
 defense hashes, approval and rollback across epoch boundaries. This advances
 INV-06, INV-13 and F-07 for opt-in Blue ticket batches only. Closure is manual;
-trusted evidence collection, automated lessons, Red epoch activation and
-live-model execution remain outside this workflow.
+automated lessons, Red epoch activation and live-model execution remain outside
+this workflow.
+
+#### Signed Blue evidence collection
+
+For evidence eligible for Dreaming, pass the existing `--audit-signing-key`
+option when running the pinned ticket benchmark. A fully signed batch records
+its run IDs and manifest anchors in the operator's history, separately from
+the benchmark database. Use one witness key per epoch. If closure races the
+batch, registration fails and those runs are not included. Wait for signed
+batches to finish and register before closing the epoch.
+
+After closing, run `python -m octoberblue.blue_evidence BLUE.sqlite EPOCH --db
+RUNS.sqlite --trusted-public-key PUBLIC.json`. The collector opens both
+databases read-only, resolves only registered run IDs, and replays signed
+records in the independent verifier subprocess. Missing records, failed
+authentication, defense drift or incompatible replay fail the export; verified
+but indeterminate outcomes are excluded. The export contains only run and
+fixture hashes, guard arms and replayed verdicts, never the raw records. The
+history still needs host custody, and replay requires matching verifier code.
+`test_inv06_inv08_gather_only_closed_epoch_registered_signed_runs` and the
+key/anchor, partition and insufficient-evidence tests cover this Blue slice.
+The export supplies evidence for future lesson drafting, not a matched
+candidate comparison; it does not draft or approve lessons.
 
 ### Offline red roles
 
