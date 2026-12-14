@@ -219,6 +219,8 @@ def replay_audit_pack(pack: object, *, trusted_public_key: bytes,
     try:
         manifest = parse_run_manifest(body["manifest"])
         context = dict(authenticated=True, run_id=manifest.run_id, anchor=expected_manifest_sha256)
+        if manifest.partition != "development":
+            return _unknown("audit_holdout_export_not_supported", **context)
         if manifest.implementation_sha256 != implementation_digest():
             return _unknown("audit_implementation_mismatch", **context)
         cases = [c for c in load_ticket_cases() if digest(c.to_wire()) == manifest.case_sha256]

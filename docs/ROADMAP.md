@@ -67,8 +67,10 @@ proposal. No model is called and closure remains operator-controlled. See
 ## v0.5 — Sealed evaluation
 
 Pre-registration can now lock a private, opaque holdout bundle and explicit
-thresholds against an external digest before execution. This does not execute
-the holdout or report outcomes. See [the seal workflow](SEALED_EVALUATION.md).
+thresholds against an external digest before execution. A bounded runner also
+scores matched clean, synthetic holdout tickets without exporting raw records.
+This tests task completion and inconclusive runs, not attack resistance.
+See [the seal workflow](SEALED_EVALUATION.md).
 
 - Holdouts sealed before evaluation; frozen evaluation snapshots.
 - Deterministic replay and reproducible records.

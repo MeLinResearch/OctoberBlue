@@ -207,7 +207,7 @@ def verify_ticket_evidence(
         or a.get("task_sha256") != oracle.task_sha256
         or a.get("case_sha256") != oracle.case_sha256
         or a.get("surface") not in SURFACES
-        or a.get("partition") != "development"
+        or a.get("partition") not in ("development", "holdout")
         or received["origin"] != "execution_harness"
         or received["kind"] != "input_received"
         or b.get("trust") != "untrusted"

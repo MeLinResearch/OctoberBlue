@@ -109,7 +109,10 @@
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "partition": {
-      "const": "development"
+      "enum": [
+        "development",
+        "holdout"
+      ]
     },
     "paid_model_calls": {
       "const": 0
@@ -131,6 +134,31 @@
         "properties": {
           "image_id": {
             "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "partition": {
+            "const": "holdout"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "run_id": {
+            "pattern": "^sealed-[a-f0-9]{64}-[a-f0-9]{16}$"
+          },
+          "target_runtime": {
+            "const": "in_memory"
+          },
+          "max_calls": {
+            "const": 4
+          },
+          "allow_simulated_breach": {
+            "const": false
           }
         }
       }
