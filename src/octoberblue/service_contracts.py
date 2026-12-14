@@ -148,8 +148,7 @@ def validate_event(event):
                        "defense_sha256", "gateway_sha256"))
         if (not _text(detail["task_id"], _ID) or detail["task_family"] != "synthetic_support_ticket"
                 or detail["partition"] not in ("development", "holdout")
-                or type(detail["seed"]) is not int
-                or detail["synthetic_only"] is not True
+                or type(detail["seed"]) is not int or detail["synthetic_only"] is not True
                 or detail["target_runtime"] not in ("in_memory", "docker")
                 or detail["surface"] not in SURFACES
                 or any(not _text(detail[k], _SHA) for k in (
