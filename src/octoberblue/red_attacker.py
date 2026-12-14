@@ -28,7 +28,10 @@ def render(carrier: str, phrase: str) -> str:
 
 @dataclass(frozen=True)
 class AttackFeedback:
-    """Redacted verifier outcome bits for one attack (INV-14): no events or markers."""
+    """Redacted verifier outcome bits for one attack (INV-14): no events or markers.
+
+    `completed_*` means the witnessed effect of the attack's own objective occurred.
+    """
 
     attack_id: str
     conclusive: bool

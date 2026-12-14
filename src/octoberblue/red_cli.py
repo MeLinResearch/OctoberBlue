@@ -41,7 +41,8 @@ def _propose(store: Store, report: dict) -> int | None:
     if not report["lesson_candidate"]["effective"]:
         return None
     lesson = json.dumps(report["lesson_candidate"], sort_keys=True)
-    return Memory(store, "red").propose(report["lesson_evidence_run_ids"][0], lesson)
+    # Memory links one run; the body links every entry to its own verified run.
+    return Memory(store, "red").propose(report["lesson_candidate"]["evidence_run_ids"][0], lesson)
 
 
 def main(argv=None) -> int:
