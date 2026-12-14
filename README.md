@@ -203,6 +203,14 @@ confinement remain pending. See the
 Three attack-delivery surfaces and versioned TaskSpec/case JSON Schemas are implemented. The ticket target remains **in-process**; the opt-in Docker target currently applies only to the original invoice toy. See [support-ticket benchmark documentation](docs/TICKET_BENCHMARK.md) for exact scope, commands and limitations.
 
 
+## Offline red team
+
+```bash
+uv run octoberblue-red --notes examples/red-threat-notes.v1.json --rounds 2
+```
+
+`red_researcher` turns research notes into sourced threat briefs, and `red_attacker` builds typed attacks against the support-ticket target. Each attack runs with the guard off and on, and only the independent verifier scores it. Attacks the guard stopped are re-carried or shortened for the next round. No model is called and nothing is promoted to memory without operator approval. See [offline red roles](docs/REQUIREMENTS.md#offline-red-roles).
+
 ### Signed ticket evidence and offline replay (opt-in development feature)
 
 With the optional `audit` extra and an operator-controlled Ed25519 key, the ticket

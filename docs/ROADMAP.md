@@ -38,6 +38,12 @@ The synthetic worker is vulnerable by construction and calls no model. v0.1 resu
 
 ## v0.4 — Dreaming
 
+The offline review workflow stages operator-authored Blue guard edits,
+compares matched fixture reports, and binds manual approval to a review
+digest with optional offline version history and rollback. Red review summarizes evidence coverage after an
+epoch. None of these tools activate policy, invoke models, or track live
+epoch closure. See [review scope](REQUIREMENTS.md#offline-blue-epoch-receipts).
+
 - Per-side offline Dreaming between epochs only.
 - Evidence-backed lessons, regression gates, operator approval, rollback.
 - Redacted development feedback.
@@ -194,3 +200,15 @@ provider I/O without retries. Offline HTTP doubles and local stalled workers
 exercise the coordinator/transport path; no provider calls have been made.
 Next: native Inspect AI/AgentDojo task execution with independently witnessed
 tool effects, retaining explicit operator opt-in and the $0 default.
+
+### Offline red roles (December 2026)
+
+`red_researcher` and `red_attacker` now run offline at $0.00: sourced threat
+briefs from operator-supplied notes, typed `RedAttackV1` artifacts on declared
+ticket surfaces, and bounded multi-round search driven only by redacted
+verifier outcomes. `octoberblue-red` runs a campaign through the witnessed
+ticket harness and can propose (not promote) a red lesson. No model is called;
+the target is the deliberately vulnerable synthetic worker. See
+[requirements](REQUIREMENTS.md#offline-red-roles). Next: blue research
+ingestion, a model-backed extractor behind provider admission, and live
+attack generation with explicit operator opt-in.

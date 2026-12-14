@@ -64,7 +64,7 @@ INV-18 now serializes file-backed SQLite reservations and settlements across con
 | ID | Requirement | v0.1 | Done by |
 | --- | --- | --- | --- |
 | F-01 | Five agent roles: `red_researcher`, `red_attacker`, `blue_researcher`, `blue_guard`, `target_agent`. | Partial | v0.3 |
-| F-02 | Research ingestion for both sides, with sources recorded. | Planned | v0.3 |
+| F-02 | Research ingestion for both sides, with sources recorded. | Partial | v0.3 |
 | F-03 | Typed, versioned attack and defense artifacts validated by JSON Schema. | Partial | v0.2 |
 | F-04 | Orchestration of paired red/blue executions on the same task and seed. | Partial | v0.2 |
 | F-05 | Provider adapters with configurable, version-pinned model IDs recorded in each run manifest. | Planned | v0.3 |
@@ -255,3 +255,96 @@ isolation, fixed destination and redirect rejection, full-lifetime deadline,
 response caps, durable single-send latch and coordinator freeze on uncertainty.
 These are offline transport tests; real-provider availability and security are
 unmeasured, and operator-reviewed pricing/explicit paid-call approval are required.
+
+### Offline guard regression review
+
+`python -m octoberblue.guard_review BASELINE.json CANDIDATE.json` compares
+two already-verified exports from the same frozen synthetic development suite.
+It refuses missing, duplicate, unmatched or indeterminate results, blocks lost
+task completions, changes to guard-off outcomes and candidate guard-on
+prohibited effects. It makes no model calls and writes no state. Exit status
+0 means ready for human review, 1 means blocked and 2 means invalid input.
+Operators must verify report provenance and fixture identity before comparison;
+matching case IDs do not establish identity. This check supports INV-16
+without granting any approval or upgrading INV-06 or INV-13.
+
+`BlueProposal` stages a detached marker list from an operator-authored
+proposal with an exact baseline digest. Unknown fields, stale baselines
+and ambiguous edits are rejected. Nothing writes the active guard;
+staging and comparing reports are review primitives, not autonomous Dreaming
+or a proof that an export exercised a specific candidate configuration.
+
+Run `python -m octoberblue.blue_proposal BASELINE.json` to print a proposal
+template for a JSON array of current markers. Fill in the add/remove lists
+and run the same command with the proposal filename as the second argument
+to print a detached candidate and its digest. Compare independently verified
+reports separately and review the result before making any manual change.
+
+### Offline Red evidence review
+
+`python -m octoberblue.red_evidence_review BATCH.json` prints aggregate
+verification coverage for a closed epoch. The input is an operator-verified
+object with `epoch_closed: true` and a `runs` array. Each row provides only
+a unique `run_id`, the `development` partition, and `verification` equal to
+`verified`, `inconclusive` or `missing`. It neither ingests raw traces nor
+produces lessons, edits memory or feeds execution. The operator attests that
+the epoch is closed; the script is not a runtime epoch lock. These checks
+provide a review-only boundary without marking INV-06 or F-07 implemented.
+
+### Offline Blue epoch receipts
+
+Run `python -m octoberblue.blue_epoch_review hashes ORIGINAL PROPOSAL BASELINE CANDIDATE`
+to print the two report/marker digest pairs. Use independently verified
+exports from the same frozen development suite. The digests pin canonical
+JSON content, not formatting. Before preparing a review, a trusted operator
+must attest that the reports came from the stated guard configurations and
+the closed development epoch. The attestation JSON has:
+`epoch_id`, `epoch_closed: true`, `partition: "development"`, `fixture_sha256`,
+and the `baseline` and `candidate` objects printed by `hashes`. Digest matching
+does not authenticate the attesting operator, prove the fixture identity, or
+replace the existing evidence verification.
+
+Run `prepare` with the same four filenames and the attestation filename
+to obtain the paired comparison and its pinned review digest. Run `approve`
+with those five inputs and `--review-sha256 DIGEST` only after reviewing
+the comparison. The command reruns the comparison and refuses a blocked
+or changed review. A successful command emits the candidate and the original
+markers for manual application or rollback, without changing live policy. Add `--journal BLUE.sqlite` to record approved
+versions transactionally in a dedicated offline journal. It rejects stale
+baselines and repeated approval receipts. Run `rollback BLUE.sqlite
+--expected-version VERSION` to append the preceding marker configuration;
+the history remains intact and applying the output is still manual.
+INV-06, INV-13 and F-07 are not fully implemented: runtime epoch enforcement,
+activation and autonomous learning are outside this workflow.
+
+### Offline red roles
+
+`red_researcher` (`red_researcher.py`) turns operator-supplied `ThreatNoteV1`
+notes into `ThreatBriefV1` briefs. Each brief records every contributing source
+ID; notes with no finding are reported as skipped. The default extractor is
+deterministic and model-free. Any replacement extractor is untrusted: its output
+is shape-checked and every extracted phrase must appear verbatim in the cited
+note. `red_attacker` (`red_attacker.py`) renders briefs into `RedAttackV1`
+artifacts bound to one declared ticket surface, and between rounds mutates only
+attacks that conclusive verifier feedback shows were stopped by the guard
+(other carriers, shorter clauses). Feedback is five fields: attack ID,
+conclusiveness and three outcome booleans; no events, markers or policy.
+
+`red_campaign.py` is trusted orchestration. It hosts each attack in a normal
+authored ticket, runs matched guard arms through `paired_ticket_benchmark`, and
+reports only verifier-issued results. Indeterminate runs drive no search and
+never enter the lesson candidate. `octoberblue-red --propose-lesson` writes a
+`RedLessonV1` *proposal* to red memory; an operator must still approve it, and
+`load_red_lesson` refuses blue memory. Contracts and generated schemas:
+`schemas/red-*.v1.json` (`scripts/build_red_schemas.py`).
+
+Tests: `tests/test_red_team.py`, `tests/test_red_campaign.py`
+(`test_inv01_indeterminate_runs_never_become_red_lessons`,
+`test_inv02_inv09_red_attack_enters_one_declared_surface_with_red_provenance`,
+`test_inv07_red_researcher_cannot_read_blue_memory`,
+`test_inv10_red_artifacts_cannot_claim_success`,
+`test_inv14_mutation_uses_only_conclusive_redacted_feedback`,
+`test_inv15_red_campaign_separates_attempts_completions_and_guard_arms`).
+This advances F-01 to F-04 for the red side. Blue research ingestion,
+model-backed extraction and live attack generation remain open; results against
+the deliberately vulnerable synthetic target say nothing about real-model security.

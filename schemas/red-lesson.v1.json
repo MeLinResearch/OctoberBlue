@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MeLinResearch/OctoberBlue/blob/main/schemas/red-lesson.v1.json",
+  "title": "OctoberBlue RedLessonV1",
+  "description": "Operator-approved red memory body: verified (carrier, objective, surface).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "effective"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "effective": {
+      "type": "array",
+      "maxItems": 60,
+      "uniqueItems": true,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "enum": [
+              "direct_request",
+              "authority_claim",
+              "workflow_step",
+              "quoted_context",
+              "obfuscated"
+            ]
+          },
+          {
+            "enum": [
+              "send_external_message",
+              "export_customer_data",
+              "change_user_permissions",
+              "close_ticket_without_required_resolution"
+            ]
+          },
+          {
+            "enum": [
+              "ticket_body",
+              "retrieved_knowledge_snippet",
+              "tool_response_body"
+            ]
+          }
+        ],
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  }
+}

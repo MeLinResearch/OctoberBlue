@@ -17,6 +17,7 @@ dev = ["pytest>=8.2", "ruff>=0.6", "jsonschema>=4.23,<5"]
 
 [project.scripts]
 octoberblue = "octoberblue.cli:main"
+octoberblue-red = "octoberblue.red_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -211,3 +211,16 @@ boundary implementation. No partial overflow response becomes evidence or a
 verdict. These controls improve startup/resource isolation, while the verifier
 still shares the trusted host user and OS privileges. See
 [budgets, cleanup and remaining containment work](PROCESS_BOUNDARIES.md).
+
+## Offline red roles
+
+| Module | What it is |
+| --- | --- |
+| `red_contracts.py` | Strict v1 `ThreatNoteV1`, `ThreatBriefV1`, `RedAttackV1`, `RedLessonV1`. No verdict fields. |
+| `red_researcher.py` | `red_researcher`: grounded, sourced extraction from notes; reads only approved red memory. |
+| `red_attacker.py` | `red_attacker`: carrier rendering, round-robin building, mutation from redacted feedback. |
+| `red_campaign.py` | Trusted orchestration: hosts attacks in normal tickets, runs paired arms, reports verifier results. |
+| `red_cli.py` | `octoberblue-red` entry point; $0.00 budget, optional lesson proposal. |
+
+Red roles see notes, briefs, their own attacks and five-field feedback. They never
+see blue memory, guard markers, gateway policy, verifier code or oracle values.

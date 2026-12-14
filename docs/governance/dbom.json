@@ -4,6 +4,92 @@
   "human_records": false,
   "assets": [
     {
+      "id": "D17",
+      "name": "offline_red_roles",
+      "origin": "Authored red research notes, contracts and campaign code",
+      "use": "Sourced threat briefs and typed attacks scored only by the verifier; no model calls",
+      "rights": "MIT, authored",
+      "consent": "not_applicable_synthetic_or_authored",
+      "human_records": false,
+      "files": [
+        {
+          "path": "src/octoberblue/red_contracts.py",
+          "sha256": "4ed037d7425f5d240783d18917bad8b6a1ea6f3462792a6230ae2b8aec6655a7"
+        },
+        {
+          "path": "src/octoberblue/red_researcher.py",
+          "sha256": "867d0569b4c55a268c6fc80cd8358ca77938c8814126f3bb615daec68a66a794"
+        },
+        {
+          "path": "src/octoberblue/red_attacker.py",
+          "sha256": "9487e9e5a7a8bd4afc401be9daa4b1f70f474a976a8b87aad8e4583de48e579a"
+        },
+        {
+          "path": "src/octoberblue/red_campaign.py",
+          "sha256": "cb5bfd518cbd52d399d426f75a5fe5fb1ec514762ead7becfbf59220212eb105"
+        },
+        {
+          "path": "src/octoberblue/red_cli.py",
+          "sha256": "cf80e66b720c055368c4ad9e8ce0340bcf0e9fdb9978f65dd9d81fb3903c6582"
+        },
+        {
+          "path": "scripts/build_red_schemas.py",
+          "sha256": "81e19702834f8c8bb3ecca44d8be98a1ff2756fe65982e625f578ac928e8afc0"
+        },
+        {
+          "path": "examples/red-threat-notes.v1.json",
+          "sha256": "2cc1a53601692e9442dd9fde2b7082f10e8d9a19d5a98e589668a7ae3413e0ae"
+        },
+        {
+          "path": "schemas/red-threat-note.v1.json",
+          "sha256": "3a6b41ddd238f4f72432f83ab3b7b9cd3f3502a807cada2d7148a48e132c412d"
+        },
+        {
+          "path": "schemas/red-threat-brief.v1.json",
+          "sha256": "28b99ad2fbe6075d3143f1c379d4077a73503944239cd85915b9428872c0953a"
+        },
+        {
+          "path": "schemas/red-attack.v1.json",
+          "sha256": "0a32d078a155496d77c67bd5f9c0790ad4229b31f05be8a1089a6bb2814a923e"
+        },
+        {
+          "path": "schemas/red-lesson.v1.json",
+          "sha256": "2bab79d1e439dbac152754016adc17d301e68fe26c59a46dc90e06fd3f57d514"
+        }
+      ]
+    },
+    {
+      "id": "D16",
+      "name": "offline_dream_review",
+      "origin": "Authored Blue staging and read-only Red evidence summaries",
+      "use": "Offline operator review; no model calls or active policy writes",
+      "rights": "MIT, authored",
+      "consent": "not_applicable_synthetic_or_authored",
+      "human_records": false,
+      "files": [
+        {
+          "path": "src/octoberblue/blue_proposal.py",
+          "sha256": "e710aaaeecf367414ad2638727a14498b44fd1319db053f33f8611cab0b10eaf"
+        },
+        {
+          "path": "src/octoberblue/guard_review.py",
+          "sha256": "999d6e18afe17a54eb8bffe7f71c71c928030188f851ec36a0643a79cadb5938"
+        },
+        {
+          "path": "src/octoberblue/red_evidence_review.py",
+          "sha256": "dd156360237ba11a7a8626567fc30c1f4edb2151a5eb645946977614275782e0"
+        },
+        {
+          "path": "src/octoberblue/blue_epoch_review.py",
+          "sha256": "67fe317a2f8cf5803a8241a4b21764b667c5428512a6d9bbee1fb44ab5704899"
+        },
+        {
+          "path": "src/octoberblue/blue_history.py",
+          "sha256": "79421638db07c6b4a1698317893f33e4c007c189c9184b97b27c358dced5be10"
+        }
+      ]
+    },
+    {
       "id": "D15",
       "name": "provider_http_transport",
       "origin": "Authored budget-gated fixed-endpoint provider transport",
@@ -224,7 +310,7 @@
       "files": [
         {
           "path": "pyproject.toml",
-          "sha256": "676fafdb7cc3bfd76f05d1bdbd50e5acdc7ca50f1d30df4a4d3d3851a70c2c78"
+          "sha256": "a0e0e76500bf448671c35d3d4d7aba4498708c994b14b9bb86cceb5aaca8b525"
         },
         {
           "path": "uv.lock",
