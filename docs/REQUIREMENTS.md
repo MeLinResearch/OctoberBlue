@@ -77,6 +77,15 @@ INV-18 now serializes file-backed SQLite reservations and settlements across con
 | F-12 | Operator controls: budgets, holdout sealing, promotion approval, hard stop. | Partial | v0.6 |
 | F-13 | Reproducible results: same inputs and seed give the same record. | Planned | v0.5 |
 
+## Sealed evaluation intake (partial INV-19/20)
+
+`test_inv19_inv20_seal_rejects_holdout_key_and_threshold_substitution` checks
+that a separately recorded seal digest and private key bind the exact holdout
+bytes, criteria and implementation identity. This only verifies
+pre-registration inputs. It does not score a holdout, establish that the
+digest was recorded before execution, or validate whether the holdout was
+kept out of training.
+
 ## CI acceptance
 
 Today CI runs lint, the invariant tests and the offline demo on Linux, macOS and Windows, and fails if the demo spends anything.

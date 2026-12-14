@@ -4,6 +4,21 @@
   "human_records": false,
   "assets": [
     {
+      "id": "D19",
+      "name": "evaluation_seal",
+      "origin": "Operator preregistration and private holdout commitment",
+      "use": "Pins experiment identity and thresholds without publishing holdout contents",
+      "rights": "MIT, authored",
+      "consent": "not_applicable_synthetic_or_authored",
+      "human_records": false,
+      "files": [
+        {
+          "path": "src/octoberblue/evaluation_seal.py",
+          "sha256": "0cfe023d301599e6ac715c801aa353bc3ae0ad3f57514b1ffac1f712f20d0c53"
+        }
+      ]
+    },
+    {
       "id": "D18",
       "name": "inspect_offline_ticket",
       "origin": "Authored single-fixture offline Inspect bridge",
