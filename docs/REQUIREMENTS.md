@@ -359,8 +359,35 @@ fixture hashes, guard arms and replayed verdicts, never the raw records. The
 history still needs host custody, and replay requires matching verifier code.
 `test_inv06_inv08_gather_only_closed_epoch_registered_signed_runs` and the
 key/anchor, partition and insufficient-evidence tests cover this Blue slice.
-The export supplies evidence for future lesson drafting, not a matched
-candidate comparison; it does not draft or approve lessons.
+The export is evidence, not a matched candidate comparison.
+
+#### Offline Blue lesson drafting and approval
+
+Between epochs, run `python -m octoberblue.blue_lesson draft BLUE.sqlite EPOCH
+--db RUNS.sqlite --trusted-public-key PUBLIC.json` against the closed epoch
+that used the current version. Its signed runs are reverified, and complete
+guard-on/guard-off observations determine which edits may be proposed.
+The local drafter takes marker text only from checked-in synthetic fixtures.
+It does not extract phrases from observed trace content or call a model.
+An optional `--candidate FILE` accepts a strict, bounded external
+BlueProposal JSON object, and refuses edits outside the same evidence-derived
+allowlist.
+
+The runner compares the original and staged guard on the full authored
+development suite, in both arms. Any indeterminate result, task regression,
+guard-off drift, or remaining prohibited effect prevents approval. At least
+one source-backed improvement is required. The review digest binds the
+source evidence, exact parent version, edit and regression report. Inspect
+the returned proposal and rerun with `approve` and its `--review-sha256`
+using the same inputs. Approval repeats verification and checks the exact
+parent and absence of open epochs in the journal transaction. Activation
+still waits for the next epoch. The older manual review entry point is unchanged.
+
+`test_inv06_inv13_lesson_requires_human_digest_and_activates_only_on_next_epoch`
+covers the human approval path; additional tests cover ungrounded edits and
+blocked, stale or mid-epoch promotion. This is a development-fixture workflow
+only. Provider-backed synthesis, sealed holdouts, and live-model assurance
+are still open.
 
 ### Offline red roles
 

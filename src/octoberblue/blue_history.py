@@ -67,7 +67,7 @@ def _append(conn, kind, parent, markers, review=None):
     }
 
 
-def record_approval(path, receipt):
+def record_approval(path, receipt, *, expected_parent=None, between_epochs=False):
     """Record an approval freshly recomputed by the trusted offline review CLI."""
     original, candidate = receipt["rollback_markers"], receipt["candidate_markers"]
     review = receipt["review"]
@@ -75,6 +75,12 @@ def record_approval(path, receipt):
         raise ValueError("expected a successful approval receipt")
     with _history(path) as conn:
         head = _head(conn)
+        if expected_parent is not None and (head is None or head[0] != expected_parent):
+            raise ValueError("approval parent version is stale")
+        if between_epochs and conn.execute(
+            "SELECT 1 FROM blue_epochs WHERE closed = 0"
+        ).fetchone():
+            raise ValueError("close the active Blue epoch before approval")
         if head is None:
             initial = _append(conn, "baseline", None, original)
             head_version = initial["version"]

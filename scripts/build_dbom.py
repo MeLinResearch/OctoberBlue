@@ -27,7 +27,7 @@ ASSETS = [
      ["src/octoberblue/blue_proposal.py", "src/octoberblue/guard_review.py",
       "src/octoberblue/red_evidence_review.py", "src/octoberblue/blue_epoch_review.py",
       "src/octoberblue/blue_history.py", "src/octoberblue/blue_epoch.py",
-      "src/octoberblue/blue_evidence.py"]),
+      "src/octoberblue/blue_evidence.py", "src/octoberblue/blue_lesson.py"]),
     ("D15", "provider_http_transport", "Authored budget-gated fixed-endpoint provider transport",
      "Private credential pipes, durable single-send latch, HTTPS and bounded worker lifetime",
      ["src/octoberblue/openai_transport.py", "src/octoberblue/provider_http_worker.py"]),
