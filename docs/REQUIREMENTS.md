@@ -314,8 +314,31 @@ versions transactionally in a dedicated offline journal. It rejects stale
 baselines and repeated approval receipts. Run `rollback BLUE.sqlite
 --expected-version VERSION` to append the preceding marker configuration;
 the history remains intact and applying the output is still manual.
-INV-06, INV-13 and F-07 are not fully implemented: runtime epoch enforcement,
-activation and autonomous learning are outside this workflow.
+#### Opt-in Blue benchmark epochs
+
+Start an epoch with `python -m octoberblue.blue_epoch start BLUE.sqlite EPOCH`.
+With an empty history this records the built-in guard as the baseline; otherwise
+it pins the latest reviewed version and marker digest. Run the authored ticket
+fixtures with `octoberblue ticket-benchmark --blue-history BLUE.sqlite
+--blue-epoch EPOCH`. Use a different database for benchmark results. The
+runner takes one immutable snapshot before a batch and uses it for both arms
+and all cases. Results name the epoch, version, digest and run IDs; the existing
+witness manifest binds the actual defense used. The same bytes can have different
+version IDs; the marker digest identifies the bytes, not the version.
+
+Use `python -m octoberblue.blue_epoch close BLUE.sqlite EPOCH` to stop admitting
+new batches. An admitted batch keeps its pin; the operator must wait for it to
+finish before treating its evidence as complete. An epoch ID cannot be reused,
+and only one may be open per history. Start, close, approval and rollback
+serialize on the same SQLite history; neither approval nor rollback can switch
+the guard of an open epoch. Trust the host and restrict write access to the
+history file. Digests check consistency, not host tampering or operator identity.
+
+`test_inv06_inv13_runner_activates_approval_only_at_next_epoch` covers persisted
+defense hashes, approval and rollback across epoch boundaries. This advances
+INV-06, INV-13 and F-07 for opt-in Blue ticket batches only. Closure is manual;
+trusted evidence collection, automated lessons, Red epoch activation and
+live-model execution remain outside this workflow.
 
 ### Offline red roles
 

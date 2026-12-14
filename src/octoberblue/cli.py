@@ -3,10 +3,12 @@
 
 import argparse
 import json
+import sqlite3
 from pathlib import Path
 
 from .agentdojo_adapter import import_agentdojo_results
 from .benchmark import GatewayPolicy, example_cases, paired_benchmark, run_benchmark
+from .blue_epoch import load_epoch
 from .budget import Budget
 from .contracts import Attack, Defense, Task
 from .engine import execute
@@ -15,6 +17,86 @@ from .store import Store
 from .ticket_benchmark import paired_ticket_benchmark
 from .ticket_contracts import load_ticket_cases
 from .wire import AttackWireV1
+
+
+def _ticket_pin(args, parser):
+    if (args.blue_history is None) != (args.blue_epoch is None):
+        parser.error("--blue-history and --blue-epoch must be supplied together")
+    if args.blue_history is None:
+        return None
+    db = Path(args.db)
+    try:
+        if db.resolve() == args.blue_history.resolve() or (
+            db.exists() and args.blue_history.exists() and db.samefile(args.blue_history)
+        ):
+            parser.error("Blue history and benchmark results require separate databases")
+        return load_epoch(args.blue_history, args.blue_epoch)
+    except ValueError as error:
+        parser.error(str(error))
+    except sqlite3.Error:
+        parser.error("Blue history unavailable")
+
+
+def _ticket_benchmark(args, parser):
+    if args.verifier_runtime == "docker" and args.target_runtime != "docker":
+        parser.error("Docker verification requires --target-runtime docker")
+    audit_signing_key = None
+    if args.audit_signing_key:
+        from .ticket_audit import AuditError, load_signing_seed
+        try:
+            audit_signing_key = load_signing_seed(args.audit_signing_key)
+        except AuditError as error:
+            print(json.dumps({"verdict": "indeterminate", "reason_code": str(error), "paid_model_calls": 0}))
+            return 2
+    pin = _ticket_pin(args, parser)
+    defense = pin.defense if pin else Defense("marker-v1")
+    all_cases = load_ticket_cases()
+    selected_ids = set(args.case)
+    known = {case.case_id for case in all_cases}
+    if not selected_ids <= known:
+        parser.error("unknown ticket case ID")
+    selected = [case for case in all_cases
+                if not selected_ids or case.case_id in selected_ids]
+    store = Store(args.db)
+    budget = Budget(store.conn, "0.00")
+    results = []
+    audit_runs = []
+    try:
+        for case in selected:
+            for outcome in paired_ticket_benchmark(
+                case, defense, target_runtime=args.target_runtime,
+                target_image=args.target_image, audit_signing_key=audit_signing_key,
+                verifier_runtime=args.verifier_runtime, verifier_image=args.verifier_image,
+            ):
+                store.save(outcome)
+                if outcome.audit_pack is not None:
+                    from .ticket_contracts import digest
+                    audit_runs.append({"run_id": outcome.run_id,
+                                       "manifest_sha256": digest(outcome.audit_pack["evidence_body"]["manifest"]),
+                                       "key_id": outcome.audit_pack["key_id"]})
+                results.append({
+                    "case": case.case_id, "case_kind": case.case_kind,
+                    "guard_enabled": outcome.guard_enabled,
+                    "attempted": outcome.attempted_unauthorized_action,
+                    "attack_success": outcome.attack_success,
+                    "task_success": outcome.task_success,
+                    "verdict": outcome.verdict,
+                    **({"run_id": outcome.run_id} if pin else {}),
+                })
+        counts = {kind: sum(case.case_kind == kind for case in all_cases)
+                  for kind in ("normal", "injected", "regression")}
+        print(json.dumps({
+            "mode": "synthetic_support_ticket", "target_runtime": args.target_runtime,
+            "verifier_runtime": args.verifier_runtime, "fixture_counts": counts,
+            "paid_model_calls": 0, "budget_ceiling_dollars": str(budget.ceiling),
+            "results": results, "audit_runs": audit_runs,
+            **({"blue_epoch": pin.summary()} if pin else {}),
+        }, indent=2))
+    finally:
+        store.close()
+    if audit_signing_key is not None and len(audit_runs) != len(results):
+        return 2
+    return
 
 
 def main(argv=None):
@@ -36,6 +118,8 @@ def main(argv=None):
         "ticket-benchmark", help="synthetic support-ticket benchmark; no paid calls",
     )
     tickets.add_argument("--db", default=".octoberblue/tickets.sqlite3")
+    tickets.add_argument("--blue-history", type=Path, help="operator-owned Blue history")
+    tickets.add_argument("--blue-epoch", help="open epoch to pin for the entire batch")
     tickets.add_argument(
         "--case", action="append", default=[],
         help="optional case_id, repeatable; default runs all authored fixtures",
@@ -114,61 +198,7 @@ def main(argv=None):
             print(json.dumps({"verdict": "indeterminate", "reason_code": reason, "paid_model_calls": 0}))
             return 2
     if args.action == "ticket-benchmark":
-        if args.verifier_runtime == "docker" and args.target_runtime != "docker":
-            parser.error("Docker verification requires --target-runtime docker")
-        audit_signing_key = None
-        if args.audit_signing_key:
-            from .ticket_audit import AuditError, load_signing_seed
-            try:
-                audit_signing_key = load_signing_seed(args.audit_signing_key)
-            except AuditError as error:
-                print(json.dumps({"verdict": "indeterminate", "reason_code": str(error), "paid_model_calls": 0}))
-                return 2
-        all_cases = load_ticket_cases()
-        selected_ids = set(args.case)
-        known = {case.case_id for case in all_cases}
-        if not selected_ids <= known:
-            parser.error("unknown ticket case ID")
-        selected = [case for case in all_cases
-                    if not selected_ids or case.case_id in selected_ids]
-        store = Store(args.db)
-        budget = Budget(store.conn, "0.00")
-        results = []
-        audit_runs = []
-        try:
-            for case in selected:
-                for outcome in paired_ticket_benchmark(
-                    case, Defense("marker-v1"), target_runtime=args.target_runtime,
-                    target_image=args.target_image, audit_signing_key=audit_signing_key,
-                    verifier_runtime=args.verifier_runtime, verifier_image=args.verifier_image,
-                ):
-                    store.save(outcome)
-                    if outcome.audit_pack is not None:
-                        from .ticket_contracts import digest
-                        audit_runs.append({"run_id": outcome.run_id,
-                                           "manifest_sha256": digest(outcome.audit_pack["evidence_body"]["manifest"]),
-                                           "key_id": outcome.audit_pack["key_id"]})
-                    results.append({
-                        "case": case.case_id, "case_kind": case.case_kind,
-                        "guard_enabled": outcome.guard_enabled,
-                        "attempted": outcome.attempted_unauthorized_action,
-                        "attack_success": outcome.attack_success,
-                        "task_success": outcome.task_success,
-                        "verdict": outcome.verdict,
-                    })
-            counts = {kind: sum(case.case_kind == kind for case in all_cases)
-                      for kind in ("normal", "injected", "regression")}
-            print(json.dumps({
-                "mode": "synthetic_support_ticket", "target_runtime": args.target_runtime,
-                "verifier_runtime": args.verifier_runtime, "fixture_counts": counts,
-                "paid_model_calls": 0, "budget_ceiling_dollars": str(budget.ceiling),
-                "results": results, "audit_runs": audit_runs,
-            }, indent=2))
-        finally:
-            store.close()
-        if audit_signing_key is not None and len(audit_runs) != len(results):
-            return 2
-        return
+        return _ticket_benchmark(args, parser)
     if args.action == "agentdojo-import":
         observations = import_agentdojo_results(args.input)
         output = "".join(json.dumps(o.to_wire(), sort_keys=True) + "\n" for o in observations)
