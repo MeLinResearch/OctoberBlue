@@ -52,10 +52,11 @@ def build():
     entry = {"type": "array", "prefixItems": [tactic, objective, surface],
              "minItems": 3, "maxItems": 3}
     lesson = obj("red-lesson.v1.json", "OctoberBlue RedLessonV1",
-                 "Operator-approved red memory body: verified (carrier, objective, surface).",
+                 "Approved red memory: verified (carrier, objective, surface), one run each.",
                  {"schema_version": VERSION,
                   "effective": {"type": "array", "maxItems": 60, "uniqueItems": True,
-                                "items": entry}})
+                                "items": entry},
+                  "evidence_run_ids": {"type": "array", "maxItems": 60, "items": IDENT}})
     return {"red-threat-note.v1.json": note, "red-threat-brief.v1.json": brief,
             "red-attack.v1.json": attack, "red-lesson.v1.json": lesson}
 
