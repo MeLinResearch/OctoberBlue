@@ -26,7 +26,11 @@
         },
         {
           "path": "src/octoberblue/blue_epoch_review.py",
-          "sha256": "84c58eecf451832868dffcae9385d62dd4f7f7f4379be27a1a58bca3b8652acf"
+          "sha256": "67fe317a2f8cf5803a8241a4b21764b667c5428512a6d9bbee1fb44ab5704899"
+        },
+        {
+          "path": "src/octoberblue/blue_history.py",
+          "sha256": "79421638db07c6b4a1698317893f33e4c007c189c9184b97b27c358dced5be10"
         }
       ]
     },
