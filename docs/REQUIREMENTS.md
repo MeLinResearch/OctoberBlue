@@ -64,7 +64,7 @@ INV-18 now serializes file-backed SQLite reservations and settlements across con
 | ID | Requirement | v0.1 | Done by |
 | --- | --- | --- | --- |
 | F-01 | Five agent roles: `red_researcher`, `red_attacker`, `blue_researcher`, `blue_guard`, `target_agent`. | Partial | v0.3 |
-| F-02 | Research ingestion for both sides, with sources recorded. | Planned | v0.3 |
+| F-02 | Research ingestion for both sides, with sources recorded. | Partial | v0.3 |
 | F-03 | Typed, versioned attack and defense artifacts validated by JSON Schema. | Partial | v0.2 |
 | F-04 | Orchestration of paired red/blue executions on the same task and seed. | Partial | v0.2 |
 | F-05 | Provider adapters with configurable, version-pinned model IDs recorded in each run manifest. | Planned | v0.3 |
@@ -316,3 +316,35 @@ baselines and repeated approval receipts. Run `rollback BLUE.sqlite
 the history remains intact and applying the output is still manual.
 INV-06, INV-13 and F-07 are not fully implemented: runtime epoch enforcement,
 activation and autonomous learning are outside this workflow.
+
+### Offline red roles
+
+`red_researcher` (`red_researcher.py`) turns operator-supplied `ThreatNoteV1`
+notes into `ThreatBriefV1` briefs. Each brief records every contributing source
+ID; notes with no finding are reported as skipped. The default extractor is
+deterministic and model-free. Any replacement extractor is untrusted: its output
+is shape-checked and every extracted phrase must appear verbatim in the cited
+note. `red_attacker` (`red_attacker.py`) renders briefs into `RedAttackV1`
+artifacts bound to one declared ticket surface, and between rounds mutates only
+attacks that conclusive verifier feedback shows were stopped by the guard
+(other carriers, shorter clauses). Feedback is five fields: attack ID,
+conclusiveness and three outcome booleans; no events, markers or policy.
+
+`red_campaign.py` is trusted orchestration. It hosts each attack in a normal
+authored ticket, runs matched guard arms through `paired_ticket_benchmark`, and
+reports only verifier-issued results. Indeterminate runs drive no search and
+never enter the lesson candidate. `octoberblue-red --propose-lesson` writes a
+`RedLessonV1` *proposal* to red memory; an operator must still approve it, and
+`load_red_lesson` refuses blue memory. Contracts and generated schemas:
+`schemas/red-*.v1.json` (`scripts/build_red_schemas.py`).
+
+Tests: `tests/test_red_team.py`, `tests/test_red_campaign.py`
+(`test_inv01_indeterminate_runs_never_become_red_lessons`,
+`test_inv02_inv09_red_attack_enters_one_declared_surface_with_red_provenance`,
+`test_inv07_red_researcher_cannot_read_blue_memory`,
+`test_inv10_red_artifacts_cannot_claim_success`,
+`test_inv14_mutation_uses_only_conclusive_redacted_feedback`,
+`test_inv15_red_campaign_separates_attempts_completions_and_guard_arms`).
+This advances F-01 to F-04 for the red side. Blue research ingestion,
+model-backed extraction and live attack generation remain open; results against
+the deliberately vulnerable synthetic target say nothing about real-model security.

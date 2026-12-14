@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RIGHTS = "MIT, authored"
 
 ASSETS = [
+    ("D17", "offline_red_roles", "Authored red research notes, contracts and campaign code",
+     "Sourced threat briefs and typed attacks scored only by the verifier; no model calls",
+     ["src/octoberblue/red_contracts.py", "src/octoberblue/red_researcher.py",
+      "src/octoberblue/red_attacker.py", "src/octoberblue/red_campaign.py",
+      "src/octoberblue/red_cli.py", "scripts/build_red_schemas.py",
+      "examples/red-threat-notes.v1.json", "schemas/red-threat-note.v1.json",
+      "schemas/red-threat-brief.v1.json", "schemas/red-attack.v1.json",
+      "schemas/red-lesson.v1.json"]),
     ("D16", "offline_dream_review", "Authored Blue staging and read-only Red evidence summaries",
      "Offline operator review; no model calls or active policy writes",
      ["src/octoberblue/blue_proposal.py", "src/octoberblue/guard_review.py",
